@@ -1,18 +1,14 @@
 "use client";
 
-import { demoUser } from "@/config/site";
+import { logoutAction } from "@/app/(auth)/login/actions";
+import { ROLE_LABELS } from "@/config/navigation";
 import { cn, getInitials } from "@/lib/utils";
-import { ChevronDown, Lock, LogOut, Settings, ShieldCheck, User } from "lucide-react";
+import type { Profile } from "@/types/database";
+import { ChevronDown, Globe, KeyRound, LogOut, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
-const menuItems = [
-  { label: "My Profile", href: "/pages/user/profile", icon: User },
-  { label: "Account Settings", href: "/pages/user/settings", icon: Settings },
-  { label: "Lock Screen", href: "/auth/simple/lock-screen", icon: Lock },
-];
-
-export function UserMenu() {
+export function UserMenu({ profile }: { profile: Profile }) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -47,17 +43,19 @@ export function UserMenu() {
         onClick={() => setOpen(!open)}
         aria-haspopup="menu"
         aria-expanded={open}
-        aria-label="Open user menu"
+        aria-label="Mở menu tài khoản"
         className="flex h-9 items-center gap-2 rounded-xl border border-border/80 bg-background px-1 shadow-card transition-colors hover:border-primary/30 hover:bg-primary/5 sm:px-2.5"
       >
-        <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-primary to-teal-500 text-2xs font-bold text-white">
-          {getInitials(demoUser.name)}
+        <span className="flex h-7 w-7 items-center justify-center rounded-lg gradient-primary text-2xs font-bold text-white">
+          {getInitials(profile.full_name)}
         </span>
         <span className="hidden text-left md:block">
-          <span className="block text-xs font-semibold leading-none">{demoUser.name}</span>
+          <span className="block max-w-[140px] truncate text-xs font-semibold leading-none">
+            {profile.full_name}
+          </span>
           <span className="mt-0.5 flex items-center gap-1 text-2xs text-muted-foreground">
             <ShieldCheck className="h-3 w-3 text-success" />
-            {demoUser.role}
+            {ROLE_LABELS[profile.role]}
           </span>
         </span>
         <ChevronDown
@@ -71,37 +69,39 @@ export function UserMenu() {
       {open && (
         <div
           role="menu"
-          aria-label="User menu"
+          aria-label="Menu tài khoản"
           className="absolute right-0 top-full z-50 mt-2 w-60 rounded-xl border border-border bg-card p-1.5 shadow-dropdown"
         >
           <div className="border-b border-border px-2.5 pb-2.5 pt-1.5">
-            <p className="truncate text-sm font-semibold">{demoUser.name}</p>
-            <p className="truncate text-xs text-muted-foreground">{demoUser.email}</p>
+            <p className="truncate text-sm font-semibold">{profile.full_name}</p>
+            <p className="truncate text-xs text-muted-foreground">@{profile.username}</p>
           </div>
           <div className="py-1">
-            {menuItems.map(({ label, href, icon: Icon }) => (
-              <Link
-                key={href}
-                href={href}
-                role="menuitem"
-                onClick={() => setOpen(false)}
-                className={itemClass}
-              >
-                <Icon className="h-4 w-4 text-muted-foreground" />
-                {label}
-              </Link>
-            ))}
-          </div>
-          <div className="border-t border-border pt-1">
+            <Link href="/courses" role="menuitem" onClick={() => setOpen(false)} className={itemClass}>
+              <Globe className="h-4 w-4 text-muted-foreground" />
+              Xem kho khóa học
+            </Link>
             <Link
-              href="/auth/simple/login"
+              href="/change-password"
               role="menuitem"
               onClick={() => setOpen(false)}
-              className={cn(itemClass, "text-destructive hover:bg-destructive/10")}
+              className={itemClass}
             >
-              <LogOut className="h-4 w-4" />
-              Sign Out
+              <KeyRound className="h-4 w-4 text-muted-foreground" />
+              Đổi mật khẩu
             </Link>
+          </div>
+          <div className="border-t border-border pt-1">
+            <form action={logoutAction}>
+              <button
+                type="submit"
+                role="menuitem"
+                className={cn(itemClass, "text-destructive hover:bg-destructive/10")}
+              >
+                <LogOut className="h-4 w-4" />
+                Đăng xuất
+              </button>
+            </form>
           </div>
         </div>
       )}

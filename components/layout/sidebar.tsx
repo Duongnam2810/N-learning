@@ -1,18 +1,18 @@
 "use client";
 
+import { LogoMark } from "@/components/ui/logo";
 import { navigation } from "@/config/navigation";
 import { cn } from "@/lib/utils";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { setSidebarOpen } from "@/store/slices/sidebar-slice";
-import type { NavItem } from "@/types";
-import { LogoMark } from "@/components/ui/logo";
+import type { NavItem, UserRole } from "@/types";
 import { ChevronDown, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 
 function isRouteActive(pathname: string, href: string): boolean {
-  if (href === "/dashboard") return pathname === "/dashboard";
+  if (href === "/admin") return pathname === "/admin";
   return pathname === href || pathname.startsWith(href + "/");
 }
 
@@ -27,7 +27,6 @@ function NavLink({ item, collapsed, onNavigate }: NavLinkProps) {
   const children = item.children ?? [];
   const hasChildren = children.length > 0;
   const childActive = children.some((child) => child.href === pathname);
-  // null = follow the active route; a boolean means the user toggled it
   const [manualOpen, setManualOpen] = useState<boolean | null>(null);
   const open = manualOpen ?? childActive;
   const Icon = item.icon;
@@ -36,7 +35,7 @@ function NavLink({ item, collapsed, onNavigate }: NavLinkProps) {
   const itemClass = cn(
     "flex w-full items-center gap-3 rounded-md px-3 py-[7px] text-left text-[13px] font-medium transition-colors duration-150",
     active
-      ? "bg-primary/8 text-primary"
+      ? "bg-primary/10 text-primary"
       : "text-sidebar-foreground hover:bg-sidebar-accent hover:text-foreground",
     collapsed && "justify-center px-2",
   );
@@ -65,7 +64,6 @@ function NavLink({ item, collapsed, onNavigate }: NavLinkProps) {
     </>
   );
 
-  // Collapsed groups can't show their submenu, so they jump to the first child instead
   if (hasChildren && !collapsed) {
     return (
       <div>
@@ -117,11 +115,18 @@ function NavLink({ item, collapsed, onNavigate }: NavLinkProps) {
   );
 }
 
-export function Sidebar() {
+export function Sidebar({ role }: { role: UserRole }) {
   const { isOpen, isCollapsed } = useAppSelector((state) => state.sidebar);
   const dispatch = useAppDispatch();
-  // Only has a visible effect below lg, where the sidebar is an overlay drawer
   const closeMobile = () => dispatch(setSidebarOpen(false));
+
+  const visibleGroups = navigation
+    .filter((group) => !group.roles || group.roles.includes(role))
+    .map((group) => ({
+      ...group,
+      items: group.items.filter((item) => !item.roles || item.roles.includes(role)),
+    }))
+    .filter((group) => group.items.length > 0);
 
   return (
     <>
@@ -141,17 +146,15 @@ export function Sidebar() {
           isOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0",
         )}
       >
-        {/* Brand */}
         <div className="flex h-[68px] items-center justify-between border-b border-sidebar-border px-4">
-          {!isCollapsed && (
-            <Link href="/dashboard" aria-label="DropX Admin dashboard" onClick={closeMobile}>
+          {!isCollapsed ? (
+            <Link href="/admin" aria-label="N-learning Quản trị" onClick={closeMobile}>
               <LogoMark />
             </Link>
-          )}
-          {isCollapsed && (
+          ) : (
             <Link
-              href="/dashboard"
-              aria-label="DropX Admin dashboard"
+              href="/admin"
+              aria-label="N-learning Quản trị"
               className="mx-auto"
               onClick={closeMobile}
             >
@@ -161,16 +164,15 @@ export function Sidebar() {
           <button
             onClick={closeMobile}
             className="rounded-md p-1 text-muted-foreground hover:text-foreground lg:hidden"
-            aria-label="Close sidebar"
+            aria-label="Đóng thanh điều hướng"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
-        {/* Nav */}
-        <nav className="flex-1 overflow-y-auto px-3 py-4" aria-label="Main navigation">
+        <nav className="flex-1 overflow-y-auto px-3 py-4" aria-label="Điều hướng chính">
           <div className="space-y-6">
-            {navigation.map((group) => (
+            {visibleGroups.map((group) => (
               <div key={group.label}>
                 {!isCollapsed && (
                   <p className="mb-1.5 px-3 text-2xs font-semibold uppercase tracking-widest text-muted-foreground">

@@ -7,6 +7,7 @@ interface SelectProps extends React.SelectHTMLAttributes<HTMLSelectElement> {
   error?: string;
   hint?: string;
   containerClassName?: string;
+  options?: Array<{ value: string; label: string }>;
 }
 
 export function Select({
@@ -16,6 +17,7 @@ export function Select({
   error,
   hint,
   id,
+  options,
   children,
   ...props
 }: SelectProps) {
@@ -36,7 +38,13 @@ export function Select({
           )}
           {...props}
         >
-          {children}
+          {options
+            ? options.map((opt) => (
+                <option key={opt.value} value={opt.value}>
+                  {opt.label}
+                </option>
+              ))
+            : children}
         </select>
         <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
       </div>

@@ -1,19 +1,12 @@
-import { navigation } from "@/config/navigation";
 import { siteConfig } from "@/config/site";
-import type { NavItem } from "@/types";
 import type { MetadataRoute } from "next";
 
-// Every page reachable from the sidebar; parent items only toggle submenus
-function leafHrefs(items: NavItem[]): string[] {
-  return items.flatMap((item) => (item.children ? leafHrefs(item.children) : [item.href]));
-}
-
 export default function sitemap(): MetadataRoute.Sitemap {
-  const hrefs = [...new Set(navigation.flatMap((group) => leafHrefs(group.items)))];
-
-  return hrefs.map((href) => ({
-    url: `${siteConfig.url}${href}`,
-    changeFrequency: "monthly",
-    priority: href === "/dashboard" ? 1 : 0.6,
-  }));
+  const now = new Date();
+  return [
+    { url: `${siteConfig.url}/`, lastModified: now, changeFrequency: "weekly", priority: 1 },
+    { url: `${siteConfig.url}/courses`, lastModified: now, changeFrequency: "weekly", priority: 0.9 },
+    { url: `${siteConfig.url}/login`, lastModified: now, changeFrequency: "monthly", priority: 0.6 },
+    { url: `${siteConfig.url}/register`, lastModified: now, changeFrequency: "monthly", priority: 0.6 },
+  ];
 }
