@@ -373,6 +373,163 @@ export interface UserNotification {
   created_at: string;
 }
 
+export interface PracticeRubricCriterion {
+  id: string;
+  title: string;
+  description?: string;
+  points: number;
+}
+
+export interface PracticeAssignment {
+  id: string;
+  school_id: string;
+  lesson_id: string;
+  title: string;
+  instructions_html: string;
+  allowed_extensions: string[];
+  max_file_size_mb: number;
+  starter_file_url: string | null;
+  starter_file_name: string | null;
+  solution_file_url: string | null;
+  solution_file_name: string | null;
+  rubric_json: PracticeRubricCriterion[];
+  xp_reward: number;
+}
+
+export type SubmissionStatus = "submitted" | "needs_revision" | "approved";
+
+export interface PracticeSubmission {
+  id: string;
+  school_id: string;
+  practice_assignment_id: string;
+  student_id: string;
+  class_id_snapshot: string | null;
+  version_number: number;
+  file_url: string;
+  storage_key: string;
+  file_name: string;
+  file_size_bytes: number;
+  student_note: string | null;
+  status: SubmissionStatus;
+  teacher_score: number | null;
+  teacher_feedback: string | null;
+  graded_by: string | null;
+  graded_at: string | null;
+  is_showcased: boolean;
+  showcase_note: string | null;
+  showcased_at: string | null;
+  created_at: string;
+}
+
+export type TitleColorToken = "primary" | "success" | "warning" | "info" | "secondary";
+
+export interface GamificationTitle {
+  id: string;
+  code: string;
+  name: string;
+  description: string | null;
+  color_token: TitleColorToken;
+  rule_key: string;
+  rule_threshold: number;
+}
+
+export interface GamificationBadge {
+  id: string;
+  code: string;
+  name: string;
+  description: string | null;
+  icon_name: string;
+  rule_key: string;
+  rule_threshold: number;
+  xp_bonus: number;
+}
+
+export interface StudentGamification {
+  user_id: string;
+  total_xp: number;
+  current_level: number;
+  current_streak: number;
+  longest_streak: number;
+  last_active_date: string | null;
+  equipped_title_id: string | null;
+  equipped_title?: Pick<GamificationTitle, "id" | "name" | "color_token"> | null;
+}
+
+export interface DailyQuestItem {
+  template_id: string;
+  code: string;
+  title: string;
+  target_count: number;
+  xp_reward: number;
+  progress_count: number;
+  is_completed: boolean;
+}
+
+export interface LeaderboardEntry {
+  user_id: string;
+  full_name: string;
+  username: string;
+  student_type: StudentType | null;
+  grade_level: number | null;
+  class_name: string | null;
+  current_level: number;
+  current_streak: number;
+  title_name: string | null;
+  title_color: TitleColorToken | null;
+  score_xp: number;
+  rank_pos: number;
+}
+
+export interface ShowcaseItem {
+  id: string;
+  assignment_title: string;
+  lesson_title: string;
+  lesson_slug: string;
+  course_title: string;
+  course_slug: string;
+  pillar: CoursePillar;
+  pillar_name: string;
+  student_name: string;
+  class_name: string | null;
+  grade_level: number | null;
+  title_name: string | null;
+  title_color: TitleColorToken | null;
+  file_url: string;
+  file_name: string;
+  teacher_score: number | null;
+  showcase_note: string | null;
+  showcased_at: string | null;
+}
+
+export interface CertificateRecord {
+  id: string;
+  course_id: string;
+  verification_code: string;
+  student_full_name: string;
+  course_title: string;
+  pillar_name: string;
+  school_name: string;
+  issuer_name: string;
+  completion_percent: number;
+  final_test_score: number;
+  issued_at: string;
+}
+
+export interface LessonCommentItem {
+  id: string;
+  lesson_id: string;
+  user_id: string;
+  parent_id: string | null;
+  content: string;
+  is_pinned: boolean;
+  is_hidden: boolean;
+  created_at: string;
+  author_name: string;
+  author_role: "student" | "teacher" | "admin";
+  author_title_name: string | null;
+  author_title_color: TitleColorToken | null;
+}
+
 export const PILLAR_LABELS: Record<CoursePillar, string> = {
   sgk_kntt: "SGK Tin học 6–9 (KNTT)",
   python: "Lập trình Python",

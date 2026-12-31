@@ -2,6 +2,8 @@
 
 import { completeLessonAction, toggleBookmarkAction } from "@/app/(student)/learn/actions";
 import { QuickExerciseCard } from "@/components/exercises/quick-exercise-card";
+import { LessonQaSection } from "@/components/learn/lesson-qa-section";
+import { PracticeAssignmentBlock } from "@/components/practice/practice-assignment-block";
 import { PythonPlaygroundBlock } from "@/components/python/python-playground-block";
 import { Badge, Button, Card, CardContent } from "@/components/ui";
 import { cn, extractYouTubeEmbedUrl, formatFileSize } from "@/lib/utils";
@@ -12,6 +14,10 @@ import {
   type Lesson,
   type LessonAttachment,
   type LessonBlock,
+  type LessonCommentItem,
+  type PracticeAssignment,
+  type PracticeSubmission,
+  type Profile,
   type SanitizedQuickExercise,
 } from "@/types/database";
 import {
@@ -42,6 +48,7 @@ export interface PreparedLessonBlock extends LessonBlock {
 }
 
 interface LessonViewerProps {
+  profile: Profile;
   course: Course;
   modules: CourseModule[];
   lessons: Lesson[];
@@ -49,12 +56,20 @@ interface LessonViewerProps {
   blocks: PreparedLessonBlock[];
   attachments: LessonAttachment[];
   exercisesByBlockId: Record<string, SanitizedQuickExercise>;
+  practiceAssignmentsById: Record<
+    string,
+    { assignment: PracticeAssignment; renderedInstructionsHtml: string }
+  >;
+  submissionsByAssignmentId: Record<string, PracticeSubmission[]>;
+  selfChecksByAssignmentId: Record<string, string[]>;
+  comments: LessonCommentItem[];
   completedLessonIds: string[];
   initialBookmarked: boolean;
   hasPublishedFinalTest: boolean;
 }
 
 export function LessonViewer({
+  profile,
   course,
   modules,
   lessons,
@@ -62,6 +77,10 @@ export function LessonViewer({
   blocks,
   attachments,
   exercisesByBlockId,
+  practiceAssignmentsById,
+  submissionsByAssignmentId,
+  selfChecksByAssignmentId,
+  comments,
   completedLessonIds,
   initialBookmarked,
   hasPublishedFinalTest,
@@ -308,9 +327,13 @@ export function LessonViewer({
               <LessonBlockCard
                 key={block.id}
                 block={block}
+                profile={profile}
                 courseSlug={course.slug}
                 attachments={attachments}
                 exercise={block.block_type === "quick_exercise" ? exercisesByBlockId[block.id] : undefined}
+                practiceAssignmentsById={practiceAssignmentsById}
+                submissionsByAssignmentId={submissionsByAssignmentId}
+                selfChecksByAssignmentId={selfChecksByAssignmentId}
                 onExercisePassed={(autoDone) => {
                   if (autoDone) {
                     setCompletedSet((prev) => new Set(prev).add(currentLesson.id));
@@ -376,6 +399,14 @@ export function LessonViewer({
             </div>
           </CardContent>
         </Card>
+        {/* Lesson Q&A Discussion */}
+        <LessonQaSection
+          lessonId={currentLesson.id}
+          courseSlug={course.slug}
+          lessonSlug={currentLesson.slug}
+          profile={profile}
+          comments={comments}
+        />
       </article>
     </div>
   );
@@ -383,15 +414,26 @@ export function LessonViewer({
 
 function LessonBlockCard({
   block,
+  profile,
   courseSlug,
   attachments,
   exercise,
+  practiceAssignmentsById,
+  submissionsByAssignmentId,
+  selfChecksByAssignmentId,
   onExercisePassed,
 }: {
   block: PreparedLessonBlock;
+  profile: Profile;
   courseSlug: string;
   attachments: LessonAttachment[];
   exercise?: SanitizedQuickExercise;
+  practiceAssignmentsById: Record<
+    string,
+    { assignment: PracticeAssignment; renderedInstructionsHtml: string }
+  >;
+  submissionsByAssignmentId: Record<string, PracticeSubmission[]>;
+  selfChecksByAssignmentId: Record<string, string[]>;
   onExercisePassed: (autoDone: boolean) => void;
 }) {
   const payload = block.payload_json || {};
@@ -552,7 +594,23 @@ function LessonBlockCard({
       );
     }
 
-    case "practice_assignment":
+    case "practice_assignment": {
+      const paId = typeof payload.practice_assignment_id === "string"
+        ? payload.practice_assignment_id
+        : Object.keys(practiceAssignmentsById)[0];
+      const paEntry = paId ? practiceAssignmentsById[paId] : undefined;
+      if (paEntry) {
+        return (
+          <PracticeAssignmentBlock
+            assignment={paEntry.assignment}
+            renderedInstructionsHtml={paEntry.renderedInstructionsHtml}
+            profile={profile}
+            courseSlug={courseSlug}
+            submissions={submissionsByAssignmentId[paEntry.assignment.id] || []}
+            initialCheckedIds={selfChecksByAssignmentId[paEntry.assignment.id] || []}
+          />
+        );
+      }
       return (
         <Card className="border-info/30 bg-info/5">
           <CardContent className="space-y-2 pt-5">
@@ -562,17 +620,16 @@ function LessonBlockCard({
                 <h2 className="text-sm font-semibold">{block.title || "Bài tập nộp sản phẩm thực hành"}</h2>
               </div>
               <Badge variant="outline" className="text-2xs">
-                Mở nộp file & chấm bài ở Giai đoạn 3
+                Chưa gắn đề bài thực hành
               </Badge>
             </div>
             <p className="text-xs text-muted-foreground">
-              {typeof payload.note === "string"
-                ? payload.note
-                : "Học sinh trong lớp sẽ tải file sản phẩm Word/Excel/PowerPoint/Python lên để giáo viên chấm điểm & góp ý; học sinh tự do tự đối chiếu bài giải mẫu & checklist tiêu chí."}
+              Giáo viên có thể gắn đề bài thực hành & tiêu chí đánh giá trong phần Soạn nội dung khóa học.
             </p>
           </CardContent>
         </Card>
       );
+    }
 
     case "prompt_lab":
     case "nocode_ai_lab":

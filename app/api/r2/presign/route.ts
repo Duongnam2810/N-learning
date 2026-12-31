@@ -1,5 +1,6 @@
 import { createPresignedPutUrl, isAllowedExtension, sanitizeRelativePath } from "@/lib/r2";
 import { getCurrentProfile } from "@/lib/supabase/auth";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 
@@ -8,6 +9,14 @@ const singleFileSchema = z.object({
   filename: z.string().min(1).max(200),
   contentType: z.string().min(1).max(150),
   folder: z.string().optional(),
+});
+
+const studentSubmissionSchema = z.object({
+  kind: z.literal("student_submission"),
+  practiceAssignmentId: z.string().uuid(),
+  filename: z.string().min(1).max(200),
+  contentType: z.string().min(1).max(150),
+  fileSizeBytes: z.number().int().positive().max(25 * 1024 * 1024),
 });
 
 const ispringBatchSchema = z.object({
@@ -26,8 +35,8 @@ const ispringBatchSchema = z.object({
 
 export async function POST(req: Request) {
   const profile = await getCurrentProfile();
-  if (!profile || (profile.role !== "teacher" && profile.role !== "admin")) {
-    return NextResponse.json({ error: "Không có quyền tải lên tập tin" }, { status: 403 });
+  if (!profile || profile.status !== "active") {
+    return NextResponse.json({ error: "Vui lòng đăng nhập để tải lên tập tin" }, { status: 401 });
   }
 
   let body: unknown;
@@ -37,8 +46,72 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "JSON không hợp lệ" }, { status: 400 });
   }
 
+  const kind =
+    typeof body === "object" && body !== null ? (body as { kind?: string }).kind : undefined;
+
   try {
-    if (typeof body === "object" && body !== null && (body as { kind?: string }).kind === "ispring_batch") {
+    // Student practice product upload (strictly school students with class_id, max 25MB)
+    if (kind === "student_submission") {
+      if (profile.role === "student" && (profile.student_type !== "school" || !profile.class_id)) {
+        return NextResponse.json(
+          {
+            error:
+              "Chỉ học sinh thuộc lớp của trường mới được tải file nộp bài thực hành. Em có thể nhập Mã lớp ở trang Hồ sơ.",
+          },
+          { status: 403 },
+        );
+      }
+
+      const parsed = studentSubmissionSchema.safeParse(body);
+      if (!parsed.success) {
+        return NextResponse.json(
+          { error: "File nộp bài không hợp lệ hoặc vượt quá giới hạn 25MB" },
+          { status: 400 },
+        );
+      }
+
+      const safeName = sanitizeRelativePath(parsed.data.filename)?.replace(/[^a-zA-Z0-9._-]/g, "_");
+      if (!safeName || !isAllowedExtension(safeName, "student_submission")) {
+        return NextResponse.json(
+          {
+            error:
+              "Định dạng không hỗ trợ. Chỉ chấp nhận: .docx, .xlsx, .pptx, .pdf, .py, .png, .jpg, .webp, .zip",
+          },
+          { status: 400 },
+        );
+      }
+
+      // Anti-spam rate limit: max 20 uploads in the past hour
+      const supabase = await createSupabaseServerClient();
+      const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000).toISOString();
+      const { count } = await supabase
+        .from("practice_submissions")
+        .select("id", { count: "exact", head: true })
+        .eq("student_id", profile.id)
+        .gte("created_at", oneHourAgo);
+
+      if ((count ?? 0) >= 20) {
+        return NextResponse.json(
+          { error: "Em đã tải lên quá nhiều bài trong 1 giờ qua. Vui lòng thử lại sau." },
+          { status: 429 },
+        );
+      }
+
+      const uniqueName = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}-${safeName}`;
+      const key = `schools/${profile.school_id}/submissions/${profile.id}/${parsed.data.practiceAssignmentId}/${uniqueName}`;
+      const signed = await createPresignedPutUrl({
+        key,
+        contentType: parsed.data.contentType,
+      });
+      return NextResponse.json(signed);
+    }
+
+    // All other uploads remain strictly staff-only
+    if (profile.role !== "teacher" && profile.role !== "admin") {
+      return NextResponse.json({ error: "Không có quyền tải lên tập tin" }, { status: 403 });
+    }
+
+    if (kind === "ispring_batch") {
       const parsed = ispringBatchSchema.safeParse(body);
       if (!parsed.success) {
         return NextResponse.json({ error: "Danh sách file iSpring không hợp lệ" }, { status: 400 });

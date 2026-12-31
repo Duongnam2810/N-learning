@@ -108,6 +108,11 @@ export function CourseBuilder({
   const [blockRequired, setBlockRequired] = useState(true);
   const [blockPythonCode, setBlockPythonCode] = useState("print('Xin chào N-learning!')");
   const [blockPythonMode, setBlockPythonMode] = useState("standard");
+  const [blockPracticeStarterUrl, setBlockPracticeStarterUrl] = useState("");
+  const [blockPracticeSolutionUrl, setBlockPracticeSolutionUrl] = useState("");
+  const [blockPracticeRubricText, setBlockPracticeRubricText] = useState(
+    "Trình bày sạch đẹp, đúng bố cục | 3\nSử dụng đúng công thức / kỹ thuật yêu cầu | 4\nHoàn chỉnh, không lỗi | 3",
+  );
 
   // Final Test state
   const [ftTitle, setFtTitle] = useState(
@@ -326,9 +331,27 @@ export function CourseBuilder({
           instructions_html: blockHtml,
         };
         break;
-      case "practice_assignment":
-        payload_json = { note: blockHtml };
+      case "practice_assignment": {
+        const rubric_json = blockPracticeRubricText
+          .split(/\r?\n/)
+          .map((line, i) => {
+            const [t, pts] = line.split("|").map((s) => s.trim());
+            if (!t) return null;
+            return { id: `c${i + 1}`, title: t, points: Number(pts) || 2 };
+          })
+          .filter(Boolean);
+        payload_json = {
+          practice_assignment_id:
+            typeof editingBlock?.payload_json?.practice_assignment_id === "string"
+              ? editingBlock.payload_json.practice_assignment_id
+              : undefined,
+          instructions_html: blockHtml,
+          starter_file_url: blockPracticeStarterUrl.trim() || null,
+          solution_file_url: blockPracticeSolutionUrl.trim() || null,
+          rubric_json,
+        };
         break;
+      }
     }
 
     startTransition(async () => {
@@ -842,8 +865,39 @@ export function CourseBuilder({
                           </div>
                         )}
 
+                        {blockType === "practice_assignment" && (
+                          <div className="space-y-3 rounded-xl border border-info/30 bg-muted/20 p-4">
+                            <Textarea
+                              label="Yêu cầu chi tiết bài thực hành (HTML)"
+                              rows={3}
+                              value={blockHtml}
+                              onChange={(e) => setBlockHtml(e.target.value)}
+                            />
+                            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                              <Input
+                                label="URL File mẫu khởi đầu (tùy chọn)"
+                                placeholder="https://..."
+                                value={blockPracticeStarterUrl}
+                                onChange={(e) => setBlockPracticeStarterUrl(e.target.value)}
+                              />
+                              <Input
+                                label="URL File bài giải đối chiếu cho HS tự do (tùy chọn)"
+                                placeholder="https://..."
+                                value={blockPracticeSolutionUrl}
+                                onChange={(e) => setBlockPracticeSolutionUrl(e.target.value)}
+                              />
+                            </div>
+                            <Textarea
+                              label="Bảng tiêu chí đánh giá (mỗi dòng: Tên tiêu chí | Số điểm)"
+                              rows={3}
+                              className="font-mono text-xs"
+                              value={blockPracticeRubricText}
+                              onChange={(e) => setBlockPracticeRubricText(e.target.value)}
+                            />
+                          </div>
+                        )}
+
                         {(blockType === "attachments" ||
-                          blockType === "practice_assignment" ||
                           blockType === "prompt_lab" ||
                           blockType === "nocode_ai_lab") && (
                           <Textarea

@@ -9,7 +9,11 @@ import type {
   Lesson,
   LessonAttachment,
   LessonBlock,
+  LessonCommentItem,
+  PracticeAssignment,
+  PracticeSubmission,
   SanitizedQuickExercise,
+  TitleColorToken,
 } from "@/types/database";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -92,6 +96,8 @@ export default async function LearnLessonPage({
     { data: progressData },
     { data: exercisesRpc },
     { data: finalTestData },
+    { data: practiceData },
+    { data: commentsData },
   ] = await Promise.all([
     supabase
       .from("lesson_blocks")
@@ -115,9 +121,26 @@ export default async function LearnLessonPage({
       .eq("course_id", course.id)
       .eq("is_published", true)
       .maybeSingle(),
+    supabase
+      .from("practice_assignments")
+      .select("*")
+      .eq("lesson_id", currentLesson.id),
+    supabase
+      .from("lesson_comments")
+      .select(
+        `
+        id, lesson_id, user_id, parent_id, content, is_pinned, is_hidden, created_at,
+        author:profiles!lesson_comments_user_id_fkey(
+          full_name, role,
+          gam:student_gamification(equipped_title:titles(name, color_token))
+        )
+      `,
+      )
+      .eq("lesson_id", currentLesson.id)
+      .order("created_at", { ascending: true })
+      .limit(100),
   ]);
 
-  // Record last_viewed_at quietly
   await supabase.from("lesson_progress").upsert(
     {
       user_id: profile.id,
@@ -129,7 +152,47 @@ export default async function LearnLessonPage({
     { onConflict: "user_id,lesson_id" },
   );
 
-  // Pre-render & sanitize all HTML + KaTeX on the server
+  const practiceAssignments = (practiceData as PracticeAssignment[] | null) ?? [];
+  const paIds = practiceAssignments.map((pa) => pa.id);
+  const practiceAssignmentsById: Record<
+    string,
+    { assignment: PracticeAssignment; renderedInstructionsHtml: string }
+  > = {};
+  for (const pa of practiceAssignments) {
+    practiceAssignmentsById[pa.id] = {
+      assignment: pa,
+      renderedInstructionsHtml: renderRichContentWithMath(pa.instructions_html),
+    };
+  }
+
+  const submissionsByAssignmentId: Record<string, PracticeSubmission[]> = {};
+  const selfChecksByAssignmentId: Record<string, string[]> = {};
+  if (paIds.length > 0) {
+    const [{ data: mySubs }, { data: myChecks }] = await Promise.all([
+      supabase
+        .from("practice_submissions")
+        .select("*")
+        .eq("student_id", profile.id)
+        .in("practice_assignment_id", paIds)
+        .order("version_number", { ascending: false }),
+      supabase
+        .from("practice_self_checks")
+        .select("practice_assignment_id, checked_criteria_ids")
+        .eq("user_id", profile.id)
+        .in("practice_assignment_id", paIds),
+    ]);
+    for (const sub of (mySubs as PracticeSubmission[] | null) ?? []) {
+      submissionsByAssignmentId[sub.practice_assignment_id] = [
+        ...(submissionsByAssignmentId[sub.practice_assignment_id] || []),
+        sub,
+      ];
+    }
+    for (const chk of myChecks || []) {
+      selfChecksByAssignmentId[chk.practice_assignment_id] =
+        (chk.checked_criteria_ids as string[]) || [];
+    }
+  }
+
   const preparedBlocks: PreparedLessonBlock[] = ((blocksData as LessonBlock[] | null) ?? []).map(
     (b) => {
       const p = b.payload_json || {};
@@ -171,6 +234,41 @@ export default async function LearnLessonPage({
     };
   }
 
+  const comments: LessonCommentItem[] = (commentsData || []).map((c) => {
+    const authorRaw = (Array.isArray(c.author) ? c.author[0] : c.author) as {
+      full_name?: string;
+      role?: "student" | "teacher" | "admin";
+      gam?:
+        | { equipped_title?: { name?: string; color_token?: TitleColorToken } | Array<{ name?: string; color_token?: TitleColorToken }> }
+        | Array<{ equipped_title?: { name?: string; color_token?: TitleColorToken } | Array<{ name?: string; color_token?: TitleColorToken }> }>;
+    } | null;
+    const gamObj = authorRaw?.gam
+      ? Array.isArray(authorRaw.gam)
+        ? authorRaw.gam[0]
+        : authorRaw.gam
+      : null;
+    const titleObj = gamObj?.equipped_title
+      ? Array.isArray(gamObj.equipped_title)
+        ? gamObj.equipped_title[0]
+        : gamObj.equipped_title
+      : null;
+
+    return {
+      id: c.id,
+      lesson_id: c.lesson_id,
+      user_id: c.user_id,
+      parent_id: c.parent_id,
+      content: c.content,
+      is_pinned: Boolean(c.is_pinned),
+      is_hidden: Boolean(c.is_hidden),
+      created_at: c.created_at,
+      author_name: authorRaw?.full_name || "Thành viên",
+      author_role: authorRaw?.role || "student",
+      author_title_name: titleObj?.name ?? null,
+      author_title_color: titleObj?.color_token ?? null,
+    };
+  });
+
   const completedLessonIds = (progressData || [])
     .filter((p) => p.is_completed)
     .map((p) => p.lesson_id);
@@ -178,6 +276,7 @@ export default async function LearnLessonPage({
 
   return (
     <LessonViewer
+      profile={profile}
       course={course}
       modules={modules}
       lessons={lessons}
@@ -185,6 +284,10 @@ export default async function LearnLessonPage({
       blocks={preparedBlocks}
       attachments={(attachmentsData as LessonAttachment[] | null) ?? []}
       exercisesByBlockId={exercisesByBlockId}
+      practiceAssignmentsById={practiceAssignmentsById}
+      submissionsByAssignmentId={submissionsByAssignmentId}
+      selfChecksByAssignmentId={selfChecksByAssignmentId}
+      comments={comments}
       completedLessonIds={completedLessonIds}
       initialBookmarked={Boolean(currentProgress?.is_bookmarked)}
       hasPublishedFinalTest={Boolean(finalTestData)}

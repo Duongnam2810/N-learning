@@ -5,9 +5,9 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { formatDate } from "@/lib/utils";
 import {
   ArrowRight,
-  BookOpen,
+  Award,
   ClipboardCheck,
-  FileQuestion,
+  FileCheck2,
   GraduationCap,
   School,
   Users,
@@ -29,6 +29,8 @@ export default async function AdminDashboardPage() {
     { count: coursesCount },
     { count: lessonsCount },
     { count: questionsCount },
+    { count: pendingSubsCount },
+    { count: certsIssuedCount },
     { data: recentAttempts },
   ] = await Promise.all([
     supabase
@@ -62,6 +64,15 @@ export default async function AdminDashboardPage() {
       .eq("school_id", profile.school_id)
       .eq("is_archived", false),
     supabase
+      .from("practice_submissions")
+      .select("id", { count: "exact", head: true })
+      .eq("school_id", profile.school_id)
+      .eq("status", "submitted"),
+    supabase
+      .from("certificates")
+      .select("id", { count: "exact", head: true })
+      .eq("school_id", profile.school_id),
+    supabase
       .from("test_attempts")
       .select("id, score_percent, is_passed, submitted_at, student:profiles(full_name, username), course:courses(title)")
       .eq("school_id", profile.school_id)
@@ -78,30 +89,33 @@ export default async function AdminDashboardPage() {
       href: "/admin/students",
     },
     {
-      label: "Học sinh tự do bên ngoài",
+      label: "Học sinh tự do",
       value: externalStudentsCount ?? 0,
       icon: GraduationCap,
       href: "/admin/students",
     },
     {
-      label: "Lớp học đang hoạt động",
-      value: classesCount ?? 0,
+      label: "Lớp học / Khóa học",
+      value: `${classesCount ?? 0} / ${coursesCount ?? 0}`,
       icon: School,
-      href: "/admin/classes",
-    },
-    {
-      label: "Khóa học / Bài giảng",
-      value: `${coursesCount ?? 0} / ${lessonsCount ?? 0}`,
-      icon: BookOpen,
       href: "/admin/courses",
     },
     {
-      label: "Ngân hàng câu hỏi",
-      value: questionsCount ?? 0,
-      icon: FileQuestion,
-      href: "/admin/questions",
+      label: "Bài thực hành chờ chấm",
+      value: pendingSubsCount ?? 0,
+      icon: FileCheck2,
+      href: "/admin/submissions",
+    },
+    {
+      label: "Chứng chỉ đã cấp",
+      value: certsIssuedCount ?? 0,
+      icon: Award,
+      href: "/admin/courses",
     },
   ];
+
+  void lessonsCount;
+  void questionsCount;
 
   return (
     <div className="space-y-6">

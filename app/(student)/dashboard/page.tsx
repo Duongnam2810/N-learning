@@ -27,7 +27,17 @@ export const metadata: Metadata = {
   title: "Không gian học tập",
 };
 
+function getTodayVietnamIsoDate(): string {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Ho_Chi_Minh",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(new Date());
+}
+
 export default async function StudentDashboardPage() {
+  const todayVn = getTodayVietnamIsoDate();
   const [profile, supabase] = await Promise.all([
     requireLearnerOrStaff(),
     createSupabaseServerClient(),
@@ -39,6 +49,10 @@ export default async function StudentDashboardPage() {
     { data: progressData },
     { data: passedTests },
     { data: announcementsData },
+    { data: gamData },
+    { data: questTemplates },
+    { data: userQuests },
+    { count: certCount },
   ] = await Promise.all([
     supabase
       .from("courses")
@@ -68,7 +82,38 @@ export default async function StudentDashboardPage() {
       .order("is_pinned", { ascending: false })
       .order("published_at", { ascending: false })
       .limit(4),
+    supabase
+      .from("student_gamification")
+      .select("total_xp, current_level, current_streak")
+      .eq("user_id", profile.id)
+      .maybeSingle(),
+    supabase
+      .from("daily_quest_templates")
+      .select("id, code, title, target_count, xp_reward")
+      .eq("school_id", profile.school_id)
+      .eq("is_active", true),
+    supabase
+      .from("user_daily_quests")
+      .select("template_id, progress_count, is_completed")
+      .eq("user_id", profile.id)
+      .eq("quest_date", todayVn),
+    supabase
+      .from("certificates")
+      .select("id", { count: "exact", head: true })
+      .eq("user_id", profile.id),
   ]);
+
+  const userQuestMap = new Map(
+    (userQuests || []).map((uq) => [uq.template_id, uq]),
+  );
+  const dailyQuests = (questTemplates || []).map((tpl) => {
+    const uq = userQuestMap.get(tpl.id);
+    return {
+      ...tpl,
+      progress_count: uq?.progress_count ?? 0,
+      is_completed: Boolean(uq?.is_completed),
+    };
+  });
 
   const courses = (coursesData as Course[] | null) ?? [];
   const lessons = (lessonsData as Lesson[] | null) ?? [];
@@ -128,21 +173,80 @@ export default async function StudentDashboardPage() {
           </p>
         </div>
 
-        <div className="grid grid-cols-3 gap-2.5 sm:gap-3">
+        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-3">
           <div className="rounded-lg border border-border bg-background px-3 py-2.5 text-center">
-            <p className="text-lg font-bold text-primary">{completedLessonIds.size}</p>
+            <p className="text-lg font-bold text-primary">
+              Lv.{gamData?.current_level ?? 1}
+            </p>
+            <p className="text-2xs text-muted-foreground">{gamData?.total_xp ?? 0} XP</p>
+          </div>
+          <div className="rounded-lg border border-border bg-background px-3 py-2.5 text-center">
+            <p className="text-lg font-bold text-warning">{gamData?.current_streak ?? 0}</p>
+            <p className="text-2xs text-muted-foreground">Chuỗi ngày</p>
+          </div>
+          <div className="rounded-lg border border-border bg-background px-3 py-2.5 text-center">
+            <p className="text-lg font-bold text-success">{completedLessonIds.size}</p>
             <p className="text-2xs text-muted-foreground">Bài đã xong</p>
           </div>
           <div className="rounded-lg border border-border bg-background px-3 py-2.5 text-center">
-            <p className="text-lg font-bold text-success">{passedCourseIds.size}</p>
-            <p className="text-2xs text-muted-foreground">Test đạt ≥80%</p>
-          </div>
-          <div className="rounded-lg border border-border bg-background px-3 py-2.5 text-center">
-            <p className="text-lg font-bold text-warning">{bookmarkedItems.length}</p>
-            <p className="text-2xs text-muted-foreground">Bài đã lưu</p>
+            <p className="text-lg font-bold text-info">{certCount ?? 0}</p>
+            <p className="text-2xs text-muted-foreground">Chứng chỉ QR</p>
           </div>
         </div>
       </div>
+
+      {/* Daily Quests */}
+      {dailyQuests.length > 0 && (
+        <Card>
+          <CardContent className="space-y-3 pt-5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="text-sm font-bold">Nhiệm vụ học tập hôm nay</h2>
+              <Link
+                href="/leaderboard"
+                className="text-xs font-semibold text-primary hover:underline"
+              >
+                Xem Bảng xếp hạng →
+              </Link>
+            </div>
+            <div className="grid grid-cols-1 gap-2.5 md:grid-cols-3">
+              {dailyQuests.map((q) => {
+                const pct = Math.min(100, Math.round((q.progress_count / q.target_count) * 100));
+                return (
+                  <div
+                    key={q.id}
+                    className={`rounded-lg border p-3 text-xs ${
+                      q.is_completed
+                        ? "border-success/40 bg-success/5"
+                        : "border-border bg-background"
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-semibold text-foreground">{q.title}</span>
+                      <Badge variant={q.is_completed ? "success" : "primary"} className="text-2xs">
+                        +{q.xp_reward} XP
+                      </Badge>
+                    </div>
+                    <div className="mt-2 space-y-1">
+                      <div className="flex justify-between text-2xs text-muted-foreground">
+                        <span>{q.is_completed ? "Đã hoàn thành!" : "Tiến độ"}</span>
+                        <span>
+                          {q.progress_count}/{q.target_count}
+                        </span>
+                      </div>
+                      <div className="h-1.5 overflow-hidden rounded-full bg-muted">
+                        <div
+                          className={`h-full rounded-full ${q.is_completed ? "bg-success" : "bg-primary"}`}
+                          style={{ width: `${pct}%` }}
+                        />
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </CardContent>
+        </Card>
+      )}
 
       {/* Continue learning banner */}
       {recentLesson && recentCourse && (

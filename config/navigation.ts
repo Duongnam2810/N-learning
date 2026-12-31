@@ -4,11 +4,14 @@ import {
   BookOpen,
   Code2,
   Compass,
+  FileCheck2,
   FileQuestion,
   GraduationCap,
   LayoutDashboard,
   School,
   Settings,
+  Sparkles,
+  Trophy,
   UserCog,
   Users,
 } from "lucide-react";
@@ -36,6 +39,11 @@ export const navigation: NavGroup[] = [
         title: "Ngân hàng câu hỏi",
         href: "/admin/questions",
         icon: FileQuestion,
+      },
+      {
+        title: "Chấm bài thực hành",
+        href: "/admin/submissions",
+        icon: FileCheck2,
       },
       {
         title: "Lớp học",
@@ -92,6 +100,8 @@ export const ROUTE_LABELS: Record<string, string> = {
   notifications: "Thông báo",
   sandbox: "Sân chơi lập trình",
   python: "Python Sandbox",
+  leaderboard: "Bảng xếp hạng",
+  showcase: "Sản phẩm tiêu biểu",
 };
 
 export const ROLE_LABELS = {
@@ -104,6 +114,8 @@ export const studentNavItems = [
   { title: "Trang học tập", href: "/dashboard", icon: LayoutDashboard },
   { title: "Khóa học", href: "/courses", icon: Compass },
   { title: "Python Sandbox", href: "/sandbox/python", icon: Code2 },
+  { title: "Xếp hạng", href: "/leaderboard", icon: Trophy },
+  { title: "Sản phẩm hay", href: "/showcase", icon: Sparkles },
   { title: "Thông báo", href: "/notifications", icon: Bell },
   { title: "Hồ sơ", href: "/profile", icon: GraduationCap },
 ];

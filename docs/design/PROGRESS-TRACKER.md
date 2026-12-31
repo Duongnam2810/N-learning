@@ -13,12 +13,12 @@
 |---|---|---|---|
 | **Phase 0** | Khảo sát yêu cầu & Bộ tài liệu thiết kế chuẩn | `[x]` Hoàn thành | [00-MASTER-PLAN.md](./00-MASTER-PLAN.md) |
 | **Phase 1** | Khóa học 4 trụ cột, Auth, Block LMS, 7 dạng bài tập, Test cuối khóa & Seed KNTT 6–9 | `[x]` Hoàn thành & đã áp dụng SQL | [01-PHASE-1-CORE-COURSES.md](./01-PHASE-1-CORE-COURSES.md) |
-| **Phase 2** | Python Sandbox (Pyodide Worker), Đồ họa Turtle Canvas & Chấm test tự động | `[x]` Hoàn thành mã nguồn & SQL (chờ chạy `0003` lên Supabase) | [02-PHASE-2-PYTHON-SANDBOX.md](./02-PHASE-2-PYTHON-SANDBOX.md) |
-| **Phase 3** | Nộp sản phẩm thực hành, Showcase, Gamification, Bảng xếp hạng, Chứng chỉ PDF/QR & Hỏi đáp | `[ ]` Chưa bắt đầu | [03-PHASE-3-PRACTICE-GAMIFICATION-CERT.md](./03-PHASE-3-PRACTICE-GAMIFICATION-CERT.md) |
+| **Phase 2** | Python Sandbox (Pyodide Worker), Đồ họa Turtle Canvas & Chấm test tự động | `[x]` Hoàn thành & đã kiểm định | [02-PHASE-2-PYTHON-SANDBOX.md](./02-PHASE-2-PYTHON-SANDBOX.md) |
+| **Phase 3** | Nộp sản phẩm thực hành, Showcase, Gamification, Bảng xếp hạng, Chứng chỉ PDF/QR & Hỏi đáp | `[x]` Hoàn thành mã nguồn & SQL (chờ chạy `0004` lên Supabase) | [03-PHASE-3-PRACTICE-GAMIFICATION-CERT.md](./03-PHASE-3-PRACTICE-GAMIFICATION-CERT.md) |
 | **Phase 4** | Cổng AI linh hoạt, Gia sư AI Socratic, Lab Prompt, Mô hình AI không code & AI hỗ trợ GV | `[ ]` Chưa bắt đầu | [04-PHASE-4-AI-INTEGRATION.md](./04-PHASE-4-AI-INTEGRATION.md) |
 
-**Giai đoạn đang hoạt động (Active Phase)**: `Phase 3 — Practice Submissions, Showcase, Gamification, Certificates & Q&A` (sau khi chạy `0003_python_sandbox.sql` lên Supabase)
-**Đầu mục tiếp theo cần làm (Next Task)**: `P3.1 — Tạo migration 0004_practice_gamification_cert_qa.sql`
+**Giai đoạn đang hoạt động (Active Phase)**: `Phase 4 — AI Gateway, Socratic Tutor, Prompt Lab, No-Code AI Lab & Teacher AI Assistant` (sau khi chạy `0004_practice_gamification_cert_qa.sql` lên Supabase)
+**Đầu mục tiếp theo cần làm (Next Task)**: `P4.1 — Tạo migration 0005_ai_platform.sql và cổng AI đa nhà cung cấp (Gemini/OpenAI)`
 
 ---
 
@@ -49,14 +49,14 @@
 
 ## 3. Checklist Giai đoạn 3 (`03-PHASE-3-PRACTICE-GAMIFICATION-CERT.md`)
 
-- [ ] **P3.1 — Database Migration Phase 3**: Tạo `0004_practice_gamification_cert_qa.sql` (các bảng nộp bài thực hành, gamification đầy đủ, danh hiệu, huy hiệu, chứng chỉ, hỏi đáp bài học + toàn bộ RPC + RLS & Grants).
-- [ ] **P3.2 — Upload bài thực hành cho học sinh qua R2**: Mở rộng `/api/r2/presign` an toàn cho role `student` (chỉ cho upload vào `schools/{school_id}/submissions/{user_id}/`, kiểm tra định dạng `.docx/.xlsx/.pptx/.pdf/.py/.png/.jpg/.zip`, giới hạn dung lượng 25MB).
-- [ ] **P3.3 — Luồng Nộp sản phẩm & Tự đối chiếu**: Thay placeholder `practice_assignment` trong bài học (học sinh `school` nộp file/xem góp ý/nộp lại; học sinh `external` xem file giải mẫu + checklist tiêu chí tự đánh giá).
-- [ ] **P3.4 — Chấm bài của Giáo viên & Showcase**: Xây dựng `/admin/submissions` (hàng đợi chấm theo lớp phụ trách, tải file, chấm điểm/nhận xét, duyệt/yêu cầu sửa, ghim Showcase) và trang công khai/học sinh `/showcase`.
-- [ ] **P3.5 — Gamification, Danh hiệu & Bảng xếp hạng**: Kết nối cộng XP chống cày điểm ảo trên mọi hành động (bài học, bài tập, Python, bài nộp, test cuối khóa), tự động mở khóa Huy hiệu & Danh hiệu, chọn Danh hiệu hiển thị cạnh tên tại `/profile`, xây dựng `/leaderboard` (Lớp / Khối / Toàn web × Tuần / Tổng).
-- [ ] **P3.6 — Chứng chỉ điện tử PDF/PNG & Mã QR xác thực**: RPC tự động cấp chứng chỉ khi đạt ≥ 80% bài học & ≥ 80% Test cuối khóa, bộ render chứng chỉ đẹp tải PDF & PNG có mã QR, quản lý chứng chỉ tại `/profile`, xây dựng trang xác thực công khai `/verify/[code]`.
-- [ ] **P3.7 — Hỏi đáp dưới bài học & Trung tâm thông báo**: Xây dựng khu vực Hỏi đáp (1 cấp trả lời, giáo viên ghim/ẩn) cuối `/learn/...` và trang `/notifications` + chuông thông báo trên navbar.
-- [ ] **P3.8 — Kiểm định Phase 3 (Definition of Done)**: Kiểm thử phân quyền nộp bài `school` vs `external`, chống cày XP, xác thực mã QR ẩn danh, chạy xanh `yarn lint`, `yarn typecheck`, `yarn build`.
+- [x] **P3.1 — Database Migration Phase 3**: Tạo `0004_practice_gamification_cert_qa.sql` (14 bảng nộp bài, gamification chống cày XP `xp_source_caps` revoked hoàn toàn, huy hiệu, danh hiệu, nhiệm vụ ngày, chứng chỉ, hỏi đáp + nối cộng XP/cấp chứng chỉ vào RPC Phase 1–2 + 6 RPC mới + seed Huy hiệu/Danh hiệu/Nhiệm vụ ngày & bài thực hành Excel mẫu).
+- [x] **P3.2 — Upload bài thực hành cho học sinh qua R2**: Mở rộng `/api/r2/presign` & `lib/r2.ts` an toàn cho `student_submission` (chỉ học sinh `school` có `class_id`, thư mục cô lập `schools/{school_id}/submissions/{user_id}/`, giới hạn 25MB & rate limit 20 lần/giờ).
+- [x] **P3.3 — Luồng Nộp sản phẩm & Tự đối chiếu**: Thay placeholder `practice_assignment` trong `lesson-viewer.tsx` bằng `PracticeAssignmentBlock` (học sinh `school` tải file/xem góp ý/nộp lại nhiều phiên bản; học sinh `external` đối chiếu file giải mẫu & checklist tiêu chí) + hỗ trợ soạn đề thực hành ngay trong `/admin/courses/[courseId]`.
+- [x] **P3.4 — Chấm bài của Giáo viên & Showcase**: Xây dựng `/admin/submissions` (hàng đợi chấm theo lớp, chấm điểm/nhận xét/yêu cầu sửa/ghim Showcase) và trang `/showcase` lọc theo 4 trụ cột.
+- [x] **P3.5 — Gamification, Danh hiệu & Bảng xếp hạng**: Kết nối XP chống cày điểm ảo, Streak UTC+7, tự động mở khóa Huy hiệu & Danh hiệu, hiển thị Danh hiệu/XP/Streak trên `StudentNavbar` & Nhiệm vụ ngày trên `/dashboard`, trang bị Danh hiệu tại `/profile`, xây dựng `/leaderboard` (Lớp / Khối / Toàn web × Tuần / Tổng).
+- [x] **P3.6 — Chứng chỉ điện tử PDF/PNG & Mã QR xác thực**: RPC tự động cấp chứng chỉ khi đạt ≥ 80% bài học & ≥ 80% Test cuối khóa, bộ xuất `certificate-exporter.ts` (`qrcode` + Canvas HiDPI PNG + `jspdf` PDF A4 ngang) trên `/profile`, và trang xác thực công khai không cần đăng nhập `/verify/[code]`.
+- [x] **P3.7 — Hỏi đáp dưới bài học & Trung tâm thông báo**: Xây dựng `LessonQaSection` cuối `/learn/...` (1 cấp trả lời, hiển thị Danh hiệu & nhãn Giáo viên, giáo viên ghim/ẩn bình luận, tự thông báo khi có trả lời) + đồng bộ chuông thông báo.
+- [x] **P3.8 — Kiểm định Phase 3 (Definition of Done)**: Kiểm định `npm run typecheck` (PASS), `npm run lint` (PASS 0 lỗi/0 cảnh báo), `npm run build` (PASS 31/31 routes).
 
 ---
 
@@ -78,8 +78,8 @@
 |---|---|---|---|---|
 | `supabase/migrations/0001_core_lms_schema.sql` | Phase 1 | `[x]` | `[x]` | Reset sạch schema 19 bảng + 10 enum + indexes |
 | `supabase/migrations/0002_core_rls_grants_rpc.sql` | Phase 1 | `[x]` | `[x]` | RLS `initPlan`, Hardened Grants, 7 RPC & Seed 4 trụ cột + KNTT 6–9 |
-| `supabase/migrations/0003_python_sandbox.sql` | Phase 2 | `[x]` | `[ ]` | `python_practice_runs`, `python_saved_snippets`, RPC SHA-256 hidden tests & seed 3 bài Python/Turtle |
-| `supabase/migrations/0004_practice_gamification_cert_qa.sql` | Phase 3 | `[ ]` | `[ ]` | Submissions, Gamification, Cert, Q&A |
+| `supabase/migrations/0003_python_sandbox.sql` | Phase 2 | `[x]` | `[x]` | `python_practice_runs`, `python_saved_snippets`, RPC SHA-256 hidden tests & seed 3 bài Python/Turtle |
+| `supabase/migrations/0004_practice_gamification_cert_qa.sql` | Phase 3 | `[x]` | `[ ]` | Submissions, Gamification (XP/Streak/Badges/Titles/Quests), QR Certificates, Q&A & Seed |
 | `supabase/migrations/0005_ai_platform.sql` | Phase 4 | `[ ]` | `[ ]` | AI Gateway, Quotas, Tutor, Prompt Lab |
 
 ---
@@ -91,3 +91,4 @@
 | 2026-12-30 | Antigravity (Design Interview) | Hoàn tất phỏng vấn yêu cầu & khởi tạo bộ tài liệu thiết kế 4 giai đoạn trong `docs/design/` + cập nhật `AGENTS.md` | N/A (tài liệu thiết kế) | Bắt đầu **P1.1**: Reset migration cũ, viết `0001_core_lms_schema.sql` & `0002_core_rls_grants_rpc.sql` |
 | 2026-12-30 | Antigravity (Phase 1 Implementation) | Hoàn thành toàn bộ **Phase 1 (`P1.1` → `P1.9`)**: 2 SQL migrations + seed 4 trụ cột & SGK KNTT 6–9, dọn toàn bộ route tiếng Việt & thi phòng máy cũ, Auth (`school` + `external` không cần email), Public `/`, `/courses`, `/courses/[slug]`, `/verify/[code]`, Learner `/dashboard`, `/learn/[courseSlug]/[lessonSlug]`, 7 dạng bài tập (có chạm-chọn Mobile), `/learn/[courseSlug]/test`, `/profile`, `/notifications`, và toàn bộ Admin `/admin/*` (Block Builder + iSpring + R2 + 7-type Question Bank) | `typecheck`: PASS · `lint`: PASS · `next build`: PASS (27/27 routes) | Chạy `0001` & `0002` trên Supabase SQL Editor, chạy `node scripts/seed-admin.mjs`, sau đó triển khai **Phase 2 (`P2.1`)** |
 | 2026-12-31 | Antigravity (Phase 2 Implementation) | Sửa lỗi PostgREST `PGRST201` (`classes!profiles_class_id_fkey`) và hoàn thành toàn bộ **Phase 2 (`P2.1` → `P2.6`)**: `0003_python_sandbox.sql` (SHA-256 hidden tests + seed 3 bài Python/HSG/Turtle), `public/workers/pyodide.worker.js` + Turtle shim, `lib/python/*` (timeout kill-switch, gợi ý lỗi tiếng Việt), `PythonCodeEditor` (phím nhanh Mobile), `TurtleCanvas` (tốc độ + lưới + tải PNG), `PythonPlaygroundBlock`, `PythonPracticeQuestion`, `/sandbox/python` (lưu tối đa 50 snippet), và form soạn + chạy thử lời giải mẫu `python_practice` trong `/admin/questions` | `typecheck`: PASS · `lint`: PASS · `next build`: PASS (28/28 routes) | Chạy `0003_python_sandbox.sql` trên Supabase SQL Editor, kiểm thử Python/Turtle, sau đó triển khai **Phase 3 (`P3.1`)** |
+| 2026-12-31 | Antigravity (Phase 3 Implementation) | Hoàn thành toàn bộ **Phase 3 (`P3.1` → `P3.8`)**: `0004_practice_gamification_cert_qa.sql` (14 bảng + anti-farming XP + auto QR certificate + nối XP vào RPC Phase 1–2), bảo mật `/api/r2/presign` cho học sinh trường (`<=25MB`, cô lập thư mục, rate limit), `PracticeAssignmentBlock` (`school` upload/resubmit vs `external` checklist/bài giải), `/admin/submissions` & `/showcase`, Gamification Navbar + Nhiệm vụ ngày `/dashboard` + `/leaderboard` (Lớp/Khối/Toàn web × Tuần/Tổng), xuất Chứng chỉ PDF/PNG có mã QR (`qrcode` + `jspdf`) trên `/profile` & `/verify/[code]` công khai, và `LessonQaSection` cuối mỗi bài học | `typecheck`: PASS · `lint`: PASS · `next build`: PASS (31/31 routes) | Chạy `0004_practice_gamification_cert_qa.sql` trên Supabase SQL Editor, kiểm thử nộp bài/bảng xếp hạng/chứng chỉ QR, sau đó triển khai **Phase 4 (`P4.1`)** |

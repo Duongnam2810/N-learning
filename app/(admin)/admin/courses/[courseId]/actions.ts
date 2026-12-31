@@ -180,13 +180,72 @@ export async function saveLessonBlockAction(payload: {
   const staff = await requireStaff();
   const supabase = await createSupabaseServerClient();
 
+  let finalPayload = payload.payload_json;
+
+  // Auto-create / update practice_assignments record when authoring a practice_assignment block
+  if (payload.block_type === "practice_assignment") {
+    const existingPaId =
+      typeof payload.payload_json.practice_assignment_id === "string" &&
+      payload.payload_json.practice_assignment_id
+        ? payload.payload_json.practice_assignment_id
+        : undefined;
+    const instructionsHtml = String(
+      payload.payload_json.instructions_html || payload.payload_json.note || "",
+    );
+    const rubric = Array.isArray(payload.payload_json.rubric_json)
+      ? payload.payload_json.rubric_json
+      : [];
+    const starterUrl =
+      typeof payload.payload_json.starter_file_url === "string"
+        ? payload.payload_json.starter_file_url || null
+        : null;
+    const solutionUrl =
+      typeof payload.payload_json.solution_file_url === "string"
+        ? payload.payload_json.solution_file_url || null
+        : null;
+
+    if (existingPaId) {
+      await supabase
+        .from("practice_assignments")
+        .update({
+          title: payload.title?.trim() || "Bài tập thực hành",
+          instructions_html: instructionsHtml,
+          starter_file_url: starterUrl,
+          solution_file_url: solutionUrl,
+          rubric_json: rubric,
+        })
+        .eq("id", existingPaId)
+        .eq("school_id", staff.school_id);
+      finalPayload = { practice_assignment_id: existingPaId };
+    } else {
+      const { data: paRow, error: paErr } = await supabase
+        .from("practice_assignments")
+        .insert({
+          school_id: staff.school_id,
+          lesson_id: payload.lesson_id,
+          title: payload.title?.trim() || "Bài tập thực hành",
+          instructions_html: instructionsHtml,
+          starter_file_url: starterUrl,
+          solution_file_url: solutionUrl,
+          rubric_json: rubric,
+          created_by: staff.id,
+        })
+        .select("id")
+        .single();
+      if (paErr || !paRow) {
+        return { error: paErr?.message || "Không thể tạo bài thực hành" };
+      }
+      finalPayload = { practice_assignment_id: paRow.id };
+    }
+  }
+
   if (payload.id) {
     const { error } = await supabase
       .from("lesson_blocks")
       .update({
         block_type: payload.block_type,
         title: payload.title?.trim() || null,
-        payload_json: payload.payload_json,
+        payload_json: finalPayload,
         question_id: payload.question_id || null,
         sort_order: payload.sort_order,
       })
@@ -199,7 +258,7 @@ export async function saveLessonBlockAction(payload: {
       lesson_id: payload.lesson_id,
       block_type: payload.block_type,
       title: payload.title?.trim() || null,
-      payload_json: payload.payload_json,
+      payload_json: finalPayload,
       question_id: payload.question_id || null,
       sort_order: payload.sort_order,
     });

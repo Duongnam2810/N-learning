@@ -85,12 +85,29 @@ export function sanitizeRelativePath(rawPath: string): string | null {
   return normalized;
 }
 
-export function isAllowedExtension(filename: string, kind: "ispring" | "attachment" | "image"): boolean {
+const ALLOWED_SUBMISSION_EXTS = new Set([
+  ".docx",
+  ".xlsx",
+  ".pptx",
+  ".pdf",
+  ".py",
+  ".png",
+  ".jpg",
+  ".jpeg",
+  ".webp",
+  ".zip",
+]);
+
+export function isAllowedExtension(
+  filename: string,
+  kind: "ispring" | "attachment" | "image" | "student_submission",
+): boolean {
   const dot = filename.lastIndexOf(".");
   if (dot === -1) return false;
   const ext = filename.slice(dot).toLowerCase();
   if (kind === "ispring") return ALLOWED_ISPRING_EXTS.has(ext);
   if (kind === "image") return [".png", ".jpg", ".jpeg", ".gif", ".webp", ".svg"].includes(ext);
+  if (kind === "student_submission") return ALLOWED_SUBMISSION_EXTS.has(ext);
   return ALLOWED_ATTACHMENT_EXTS.has(ext);
 }
 
