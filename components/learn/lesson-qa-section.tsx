@@ -96,10 +96,10 @@ export function LessonQaSection({
   return (
     <Card>
       <CardContent className="space-y-5 pt-6">
-        <div className="flex items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="flex items-center gap-2 text-base font-bold">
-            <MessageSquare className="h-4 w-4 text-primary" />
-            Hỏi đáp & Thảo luận bài học ({topLevel.length})
+            <MessageSquare className="h-4 w-4 text-primary" aria-hidden="true" />
+            Hỏi đáp &amp; Thảo luận bài học ({topLevel.length})
           </h2>
           <span className="text-2xs text-muted-foreground">
             Giao tiếp lịch sự, tôn trọng thầy/cô và bạn bè
@@ -281,10 +281,10 @@ export function LessonQaSection({
                                   onClick={() =>
                                     handleModerate(rep.id, { isHidden: !rep.is_hidden })
                                   }
-                                  className="text-muted-foreground hover:text-foreground"
+                                  className="inline-flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
                                 >
                                   {rep.is_hidden ? (
-                                    <Eye className="h-3.5 w-3.5 text-success" />
+                                    <Eye className="h-3.5 w-3.5 text-success-text" />
                                   ) : (
                                     <EyeOff className="h-3.5 w-3.5" />
                                   )}
@@ -295,7 +295,7 @@ export function LessonQaSection({
                                   type="button"
                                   aria-label="Xóa trả lời"
                                   onClick={() => handleDelete(rep.id)}
-                                  className="text-destructive"
+                                  className="inline-flex h-8 w-8 items-center justify-center rounded-md text-destructive-text transition-colors hover:bg-destructive/10"
                                 >
                                   <Trash2 className="h-3.5 w-3.5" />
                                 </button>
@@ -314,6 +314,7 @@ export function LessonQaSection({
                     <div className="space-y-2 border-l-2 border-primary/40 pl-4">
                       <Textarea
                         rows={2}
+                        aria-label={`Nội dung trả lời ${comment.author_name}`}
                         placeholder={`Trả lời ${comment.author_name}...`}
                         value={replyContent}
                         onChange={(e) => setReplyContent(e.target.value)}

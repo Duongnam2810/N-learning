@@ -20,6 +20,7 @@ export function Header({ profile, schoolName }: { profile: Profile; schoolName: 
     <header className="sticky top-0 z-30 border-b border-border/80 bg-card/95 px-4 backdrop-blur supports-[backdrop-filter]:bg-card/85 lg:px-5">
       <div className="flex h-[68px] items-center gap-3">
         <button
+          type="button"
           onClick={() => dispatch(setSidebarOpen(true))}
           className={cn(actionButton, "lg:hidden")}
           aria-label="Mở thanh điều hướng"
@@ -28,6 +29,7 @@ export function Header({ profile, schoolName }: { profile: Profile; schoolName: 
         </button>
 
         <button
+          type="button"
           onClick={() => dispatch(toggleCollapse())}
           className={cn(actionButton, "hidden lg:flex")}
           aria-label={isCollapsed ? "Mở rộng menu" : "Thu gọn menu"}
@@ -48,9 +50,13 @@ export function Header({ profile, schoolName }: { profile: Profile; schoolName: 
 
         <div className="flex items-center gap-2">
           <button
+            type="button"
             onClick={() => {
-              if (!document.fullscreenElement) document.documentElement.requestFullscreen();
-              else document.exitFullscreen();
+              if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen?.().catch(() => {});
+              } else {
+                document.exitFullscreen?.().catch(() => {});
+              }
             }}
             className={cn(actionButton, "hidden md:flex")}
             aria-label="Toàn màn hình"
@@ -59,6 +65,7 @@ export function Header({ profile, schoolName }: { profile: Profile; schoolName: 
           </button>
 
           <button
+            type="button"
             onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
             className={actionButton}
             aria-label="Chuyển giao diện Sáng / Tối"

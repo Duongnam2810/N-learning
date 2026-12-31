@@ -9,7 +9,7 @@ import type { NavItem, UserRole } from "@/types";
 import { ChevronDown, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 function isRouteActive(pathname: string, href: string): boolean {
   if (href === "/admin") return pathname === "/admin";
@@ -120,6 +120,14 @@ export function Sidebar({ role }: { role: UserRole }) {
   const dispatch = useAppDispatch();
   const closeMobile = () => dispatch(setSidebarOpen(false));
 
+  useEffect(() => {
+    function handleEsc(e: KeyboardEvent) {
+      if (e.key === "Escape" && isOpen) dispatch(setSidebarOpen(false));
+    }
+    document.addEventListener("keydown", handleEsc);
+    return () => document.removeEventListener("keydown", handleEsc);
+  }, [isOpen, dispatch]);
+
   const visibleGroups = navigation
     .filter((group) => !group.roles || group.roles.includes(role))
     .map((group) => ({
@@ -142,7 +150,7 @@ export function Sidebar({ role }: { role: UserRole }) {
         className={cn(
           "fixed inset-y-0 left-0 z-50 flex flex-col border-r border-sidebar-border bg-sidebar transition-all duration-200",
           "lg:relative lg:z-auto",
-          isCollapsed ? "w-[60px]" : "w-[252px]",
+          isCollapsed ? "w-[252px] lg:w-[60px]" : "w-[252px]",
           isOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0",
         )}
       >
@@ -155,15 +163,21 @@ export function Sidebar({ role }: { role: UserRole }) {
             <Link
               href="/admin"
               aria-label="N-learning Quản trị"
-              className="mx-auto"
+              className="lg:mx-auto"
               onClick={closeMobile}
             >
-              <LogoMark showWordmark={false} />
+              <span className="lg:hidden">
+                <LogoMark />
+              </span>
+              <span className="hidden lg:inline">
+                <LogoMark showWordmark={false} />
+              </span>
             </Link>
           )}
           <button
+            type="button"
             onClick={closeMobile}
-            className="rounded-md p-1 text-muted-foreground hover:text-foreground lg:hidden"
+            className="flex h-9 w-9 items-center justify-center rounded-lg text-muted-foreground hover:bg-sidebar-accent hover:text-foreground lg:hidden"
             aria-label="Đóng thanh điều hướng"
           >
             <X className="h-4 w-4" />

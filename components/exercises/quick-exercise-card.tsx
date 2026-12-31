@@ -83,9 +83,9 @@ export function QuickExerciseCard({
               <HelpCircle className="h-4 w-4" />
             </span>
             <div>
-              <h3 className="text-sm font-semibold text-foreground">
+              <h2 className="text-sm font-bold text-foreground">
                 {title || "Bài tập kiểm tra nhanh"}
-              </h3>
+              </h2>
               <p className="text-2xs text-muted-foreground">
                 {QUESTION_TYPE_LABELS[exercise.question_type]} ·{" "}
                 {DIFFICULTY_LABELS[exercise.difficulty]}
@@ -127,9 +127,9 @@ export function QuickExerciseCard({
             <button
               type="button"
               onClick={() => setShowHint(!showHint)}
-              className="inline-flex items-center gap-1 text-xs font-medium text-warning hover:underline"
+              className="inline-flex min-h-8 items-center gap-1 text-xs font-semibold text-warning-text hover:underline"
             >
-              <Lightbulb className="h-3.5 w-3.5" />
+              <Lightbulb className="h-3.5 w-3.5 text-warning" aria-hidden="true" />
               {showHint ? "Ẩn gợi ý" : "Xem gợi ý"}
             </button>
             {showHint && (
@@ -172,13 +172,13 @@ export function QuickExerciseCard({
             <div className="flex items-center gap-2 font-semibold">
               {feedback.is_correct ? (
                 <>
-                  <CheckCircle2 className="h-4 w-4 text-success" />
-                  <span className="text-success">Chính xác tuyệt đối!</span>
+                  <CheckCircle2 className="h-4 w-4 text-success-text" aria-hidden="true" />
+                  <span className="text-success-text">Chính xác tuyệt đối!</span>
                 </>
               ) : (
                 <>
-                  <XCircle className="h-4 w-4 text-destructive" />
-                  <span className="text-destructive">
+                  <XCircle className="h-4 w-4 text-destructive-text" aria-hidden="true" />
+                  <span className="text-destructive-text">
                     Chưa chính xác (Đạt {Math.round(feedback.score_ratio * 100)}%) — Lần thử #
                     {feedback.attempts}
                   </span>

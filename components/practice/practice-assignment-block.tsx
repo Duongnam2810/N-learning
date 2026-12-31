@@ -191,9 +191,9 @@ export function PracticeAssignmentBlock({
                 href={assignment.solution_file_url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-success/40 bg-success/10 px-3 text-xs font-semibold text-success hover:bg-success/15"
+                className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-success/40 bg-success/12 px-3 text-xs font-semibold text-success-text hover:bg-success/18 sm:h-9"
               >
-                <Download className="h-3.5 w-3.5" />
+                <Download className="h-3.5 w-3.5" aria-hidden="true" />
                 Tải bài giải đối chiếu: {assignment.solution_file_name || "Bài giải mẫu"}
               </a>
             )}
@@ -214,22 +214,34 @@ export function PracticeAssignmentBlock({
                   key={crit.id}
                   className="flex items-start justify-between gap-3 rounded-lg border border-border/70 bg-background p-2.5 text-xs"
                 >
-                  <div className="flex items-start gap-2">
+                  <div className="flex min-w-0 items-start gap-2.5">
                     {!canSubmitToTeacher ? (
                       <Checkbox
                         checked={checkedIds.includes(crit.id)}
                         disabled={isPending}
                         onChange={() => toggleCriterion(crit.id)}
+                        label={
+                          <span>
+                            <span className="block font-semibold text-foreground">{crit.title}</span>
+                            {crit.description && (
+                              <span className="mt-0.5 block text-xs font-normal text-muted-foreground">
+                                {crit.description}
+                              </span>
+                            )}
+                          </span>
+                        }
                       />
                     ) : (
-                      <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" />
+                      <>
+                        <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true" />
+                        <div className="min-w-0">
+                          <p className="font-semibold text-foreground">{crit.title}</p>
+                          {crit.description && (
+                            <p className="mt-0.5 text-muted-foreground">{crit.description}</p>
+                          )}
+                        </div>
+                      </>
                     )}
-                    <div>
-                      <p className="font-semibold text-foreground">{crit.title}</p>
-                      {crit.description && (
-                        <p className="mt-0.5 text-muted-foreground">{crit.description}</p>
-                      )}
-                    </div>
                   </div>
                   <Badge variant="outline" className="shrink-0 text-2xs">
                     {crit.points} điểm
@@ -264,8 +276,8 @@ export function PracticeAssignmentBlock({
                 </div>
 
                 {latestSubmission.teacher_score !== null && (
-                  <p className="flex items-center gap-1.5 font-semibold text-success">
-                    <Award className="h-4 w-4" />
+                  <p className="flex items-center gap-1.5 font-semibold tabular-nums text-success-text">
+                    <Award className="h-4 w-4" aria-hidden="true" />
                     Điểm giáo viên chấm: {latestSubmission.teacher_score}/10
                   </p>
                 )}
@@ -278,8 +290,8 @@ export function PracticeAssignmentBlock({
                 )}
 
                 {latestSubmission.is_showcased && (
-                  <p className="flex items-center gap-1.5 font-semibold text-warning">
-                    <Sparkles className="h-4 w-4" />
+                  <p className="flex items-center gap-1.5 font-semibold text-warning-text">
+                    <Sparkles className="h-4 w-4 text-warning" aria-hidden="true" />
                     Sản phẩm của em đã được giáo viên chọn trưng bày tại Góc Sản phẩm tiêu biểu!
                   </p>
                 )}
@@ -342,12 +354,15 @@ export function PracticeAssignmentBlock({
                   {submissions.map((sub) => (
                     <div
                       key={sub.id}
-                      className="flex items-center justify-between text-2xs text-muted-foreground"
+                      className="flex items-center justify-between gap-2 text-2xs text-muted-foreground"
                     >
-                      <span className="flex items-center gap-1.5">
-                        <Clock className="h-3 w-3" />v{sub.version_number}: {sub.file_name}
+                      <span className="flex min-w-0 items-center gap-1.5">
+                        <Clock className="h-3 w-3 shrink-0" aria-hidden="true" />
+                        <span className="truncate">
+                          v{sub.version_number}: {sub.file_name}
+                        </span>
                       </span>
-                      <span>
+                      <span className="shrink-0 tabular-nums">
                         {STATUS_META[sub.status].label}
                         {sub.teacher_score !== null ? ` (${sub.teacher_score}/10)` : ""}
                       </span>

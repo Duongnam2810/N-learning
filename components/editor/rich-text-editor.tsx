@@ -52,8 +52,7 @@ export function RichTextEditor({
     },
     editorProps: {
       attributes: {
-        class:
-          "prose prose-sm max-w-none p-3 focus:outline-none dark:prose-invert [&_pre]:rounded-lg [&_pre]:bg-slate-900 [&_pre]:p-3 [&_pre]:text-slate-100",
+        class: "prose prose-sm max-w-none p-3 focus:outline-none",
         style: `min-height: ${minHeight}`,
       },
     },
@@ -116,7 +115,7 @@ export function RichTextEditor({
 
   const btn = (active: boolean) =>
     cn(
-      "flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground",
+      "flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground",
       active && "bg-primary/15 text-primary",
     );
 
@@ -127,6 +126,7 @@ export function RichTextEditor({
           type="button"
           onClick={() => editor.chain().focus().toggleBold().run()}
           className={btn(editor.isActive("bold"))}
+          aria-label="In đậm"
           title="In đậm"
         >
           <Bold className="h-3.5 w-3.5" />
@@ -135,6 +135,7 @@ export function RichTextEditor({
           type="button"
           onClick={() => editor.chain().focus().toggleItalic().run()}
           className={btn(editor.isActive("italic"))}
+          aria-label="In nghiêng"
           title="In nghiêng"
         >
           <Italic className="h-3.5 w-3.5" />
@@ -143,6 +144,7 @@ export function RichTextEditor({
           type="button"
           onClick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()}
           className={btn(editor.isActive("heading", { level: 2 }))}
+          aria-label="Tiêu đề lớn"
           title="Tiêu đề lớn"
         >
           <Heading2 className="h-3.5 w-3.5" />
@@ -151,6 +153,7 @@ export function RichTextEditor({
           type="button"
           onClick={() => editor.chain().focus().toggleHeading({ level: 3 }).run()}
           className={btn(editor.isActive("heading", { level: 3 }))}
+          aria-label="Tiêu đề nhỏ"
           title="Tiêu đề nhỏ"
         >
           <Heading3 className="h-3.5 w-3.5" />
@@ -159,6 +162,7 @@ export function RichTextEditor({
           type="button"
           onClick={() => editor.chain().focus().toggleBulletList().run()}
           className={btn(editor.isActive("bulletList"))}
+          aria-label="Danh sách gạch đầu dòng"
           title="Danh sách gạch đầu dòng"
         >
           <List className="h-3.5 w-3.5" />
@@ -167,6 +171,7 @@ export function RichTextEditor({
           type="button"
           onClick={() => editor.chain().focus().toggleOrderedList().run()}
           className={btn(editor.isActive("orderedList"))}
+          aria-label="Danh sách đánh số"
           title="Danh sách đánh số"
         >
           <ListOrdered className="h-3.5 w-3.5" />
@@ -175,6 +180,7 @@ export function RichTextEditor({
           type="button"
           onClick={() => editor.chain().focus().toggleBlockquote().run()}
           className={btn(editor.isActive("blockquote"))}
+          aria-label="Trích dẫn / Lưu ý"
           title="Trích dẫn / Lưu ý"
         >
           <Quote className="h-3.5 w-3.5" />
@@ -183,6 +189,7 @@ export function RichTextEditor({
           type="button"
           onClick={() => editor.chain().focus().toggleCode().run()}
           className={btn(editor.isActive("code"))}
+          aria-label="Mã inline"
           title="Mã inline"
         >
           <Code className="h-3.5 w-3.5" />
@@ -191,11 +198,18 @@ export function RichTextEditor({
           type="button"
           onClick={() => editor.chain().focus().toggleCodeBlock().run()}
           className={btn(editor.isActive("codeBlock"))}
+          aria-label="Khối mã Python / HTML"
           title="Khối mã Python / HTML"
         >
           <Code2 className="h-3.5 w-3.5" />
         </button>
-        <button type="button" onClick={addLink} className={btn(editor.isActive("link"))} title="Chèn liên kết">
+        <button
+          type="button"
+          onClick={addLink}
+          className={btn(editor.isActive("link"))}
+          aria-label="Chèn liên kết"
+          title="Chèn liên kết"
+        >
           <Link2 className="h-3.5 w-3.5" />
         </button>
         <button
@@ -203,6 +217,7 @@ export function RichTextEditor({
           disabled={uploadingImg}
           onClick={() => imgInputRef.current?.click()}
           className={btn(false)}
+          aria-label="Tải ảnh minh họa lên R2"
           title="Tải ảnh minh họa lên R2"
         >
           <ImagePlus className="h-3.5 w-3.5" />

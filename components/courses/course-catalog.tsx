@@ -1,24 +1,17 @@
 "use client";
 
-import { Badge, Card, CardContent, EmptyState, Input, Select } from "@/components/ui";
+import { Badge, Button, Card, CardContent, EmptyState, Input, Select } from "@/components/ui";
+import { getPillarTheme } from "@/lib/pillar-theme";
 import { cn } from "@/lib/utils";
 import {
   LEVEL_LABELS,
   PILLAR_LABELS,
   type Course,
   type CourseCategory,
-  type CoursePillar,
 } from "@/types/database";
-import { ArrowRight, BookOpen, Clock, Code2, FileSpreadsheet, Layers, Search, Sparkles } from "lucide-react";
+import { ArrowRight, BookOpen, Clock, Layers, RotateCcw, Search } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
-
-const PILLAR_ICONS: Record<CoursePillar, typeof BookOpen> = {
-  sgk_kntt: BookOpen,
-  python: Code2,
-  ai_for_students: Sparkles,
-  office_skills: FileSpreadsheet,
-};
 
 interface CourseCatalogProps {
   categories: CourseCategory[];
@@ -48,6 +41,16 @@ export function CourseCatalog({
   const [levelFilter, setLevelFilter] = useState(initialLevel);
   const [query, setQuery] = useState(initialQuery);
 
+  const hasActiveFilters =
+    pillarSlug !== "all" || gradeFilter !== "all" || levelFilter !== "all" || query.trim() !== "";
+
+  function resetFilters() {
+    setPillarSlug("all");
+    setGradeFilter("all");
+    setLevelFilter("all");
+    setQuery("");
+  }
+
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     return courses.filter((course) => {
@@ -55,7 +58,8 @@ export function CourseCatalog({
       if (gradeFilter !== "all" && String(course.grade_level ?? "") !== gradeFilter) return false;
       if (levelFilter !== "all" && course.level !== levelFilter) return false;
       if (q) {
-        const hay = `${course.title} ${course.subtitle || ""} ${course.track_tag || ""}`.toLowerCase();
+        const hay =
+          `${course.title} ${course.subtitle || ""} ${course.track_tag || ""}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
@@ -64,45 +68,65 @@ export function CourseCatalog({
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Kho khóa học Tin học THCS</h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Chọn lộ trình phù hợp — xem trước mục lục công khai và đăng nhập để vào học tương tác.
-        </p>
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
+            Kho khóa học Tin học THCS
+          </h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Chọn lộ trình phù hợp trong 4 trụ cột — xem trước mục lục và vào học tương tác ngay.
+          </p>
+        </div>
+        {hasActiveFilters && (
+          <Button type="button" size="sm" variant="outline" onClick={resetFilters}>
+            <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+            Xóa bộ lọc ({filtered.length}/{courses.length})
+          </Button>
+        )}
       </div>
 
-      {/* Pillar Tabs */}
-      <div className="flex flex-wrap gap-2">
+      {/* Pillar Tabs — horizontal scroll on phones, wrap on desktop, pillar-colored active pills */}
+      <div
+        role="tablist"
+        aria-label="Lọc theo 4 trụ cột khóa học"
+        className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 sm:flex-wrap"
+      >
         <button
           type="button"
+          role="tab"
+          aria-selected={pillarSlug === "all"}
           onClick={() => setPillarSlug("all")}
           className={cn(
-            "inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors",
+            "inline-flex min-h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-4 py-1.5 text-xs font-semibold transition-colors sm:min-h-9",
             pillarSlug === "all"
-              ? "border-primary bg-primary text-white"
-              : "border-border bg-card text-muted-foreground hover:text-foreground",
+              ? "border-primary bg-primary text-primary-foreground shadow-xs"
+              : "border-border bg-card text-muted-foreground hover:border-primary/40 hover:text-foreground",
           )}
         >
-          <Layers className="h-3.5 w-3.5" />
-          Tất cả ({courses.length})
+          <Layers className="h-3.5 w-3.5" aria-hidden="true" />
+          Tất cả <span className="tabular-nums">({courses.length})</span>
         </button>
         {categories.map((cat) => {
-          const Icon = PILLAR_ICONS[cat.pillar] || BookOpen;
+          const theme = getPillarTheme(cat.pillar);
+          const Icon = theme.icon;
           const count = courses.filter((c) => c.category_id === cat.id).length;
+          const isSelected = pillarSlug === cat.slug;
           return (
             <button
               key={cat.id}
               type="button"
+              role="tab"
+              aria-selected={isSelected}
               onClick={() => setPillarSlug(cat.slug)}
               className={cn(
-                "inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors",
-                pillarSlug === cat.slug
-                  ? "border-primary bg-primary text-white"
-                  : "border-border bg-card text-muted-foreground hover:text-foreground",
+                "inline-flex min-h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-4 py-1.5 text-xs font-semibold transition-colors sm:min-h-9",
+                isSelected
+                  ? cn(theme.activeTabClass, "shadow-xs")
+                  : cn("border-border bg-card text-muted-foreground hover:text-foreground", theme.borderHoverClass),
               )}
             >
-              <Icon className="h-3.5 w-3.5" />
-              {cat.name} ({count})
+              <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+              {cat.name} <span className="tabular-nums">({count})</span>
             </button>
           );
         })}
@@ -110,15 +134,13 @@ export function CourseCatalog({
 
       {/* Filters */}
       <div className="grid grid-cols-1 gap-3 rounded-xl border border-border bg-card p-4 shadow-card sm:grid-cols-3">
-        <div className="relative">
-          <Input
-            label="Tìm kiếm khóa học"
-            placeholder="Nhập tên khóa, Python, Excel, Lớp 6..."
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            icon={<Search className="h-4 w-4" />}
-          />
-        </div>
+        <Input
+          label="Tìm kiếm khóa học"
+          placeholder="Nhập tên khóa, Python, Excel, Lớp 6..."
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          icon={<Search className="h-4 w-4" />}
+        />
         <Select
           label="Khối lớp (dành cho SGK KNTT)"
           value={gradeFilter}
@@ -146,9 +168,11 @@ export function CourseCatalog({
 
       {filtered.length === 0 ? (
         <EmptyState
+          headingAs="h2"
           icon={<BookOpen className="h-6 w-6" />}
           title="Không tìm thấy khóa học phù hợp"
-          description="Thử xóa bớt bộ lọc hoặc đổi từ khóa tìm kiếm."
+          description="Thử xóa bớt bộ lọc hoặc đổi từ khóa tìm kiếm để xem toàn bộ kho học liệu."
+          action={hasActiveFilters ? { label: "Xóa tất cả bộ lọc", onClick: resetFilters } : undefined}
         />
       ) : (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
@@ -157,28 +181,47 @@ export function CourseCatalog({
             const doneLessons = completedCounts[course.id] || 0;
             const pct = totalLessons > 0 ? Math.round((doneLessons / totalLessons) * 100) : 0;
             const pillar = course.category?.pillar ?? "sgk_kntt";
+            const theme = getPillarTheme(pillar);
+            const PillarIcon = theme.icon;
 
             return (
               <Link key={course.id} href={`/courses/${course.slug}`} className="group block">
-                <Card className="flex h-full flex-col transition-all hover:border-primary/40 hover:shadow-dropdown">
-                  <CardContent className="flex flex-1 flex-col gap-3 pt-5">
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <Badge variant="outline" className="text-2xs">
-                        {PILLAR_LABELS[pillar]}
-                      </Badge>
-                      {course.grade_level ? (
-                        <Badge variant="primary" className="text-2xs">
-                          Lớp {course.grade_level}
-                        </Badge>
-                      ) : (
-                        <Badge variant="secondary" className="text-2xs">
-                          {LEVEL_LABELS[course.level]}
-                        </Badge>
+                <Card
+                  className={cn(
+                    "flex h-full flex-col overflow-hidden transition-all duration-200 hover:-translate-y-0.5 hover:shadow-dropdown",
+                    theme.borderHoverClass,
+                  )}
+                >
+                  {/* Pillar Accent Banner */}
+                  <div
+                    className={cn(
+                      "flex items-center justify-between gap-2 px-4 py-2.5",
+                      theme.bannerBgClass,
+                    )}
+                  >
+                    <span
+                      className={cn(
+                        "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-2xs font-semibold",
+                        theme.badgeClass,
                       )}
-                    </div>
+                    >
+                      <PillarIcon className="h-3 w-3 shrink-0" aria-hidden="true" />
+                      {PILLAR_LABELS[pillar]}
+                    </span>
+                    {course.grade_level ? (
+                      <Badge variant="primary" className="text-2xs">
+                        Lớp {course.grade_level}
+                      </Badge>
+                    ) : (
+                      <Badge variant="secondary" className="text-2xs">
+                        {LEVEL_LABELS[course.level]}
+                      </Badge>
+                    )}
+                  </div>
 
+                  <CardContent className="flex flex-1 flex-col gap-3 pt-4">
                     <div>
-                      <h2 className="text-lg font-semibold text-foreground group-hover:text-primary">
+                      <h2 className="text-lg font-bold leading-snug text-foreground transition-colors group-hover:text-primary">
                         {course.title}
                       </h2>
                       {course.subtitle && (
@@ -189,37 +232,47 @@ export function CourseCatalog({
                     </div>
 
                     <div className="mt-auto space-y-2.5 pt-2">
-                      <div className="flex items-center justify-between text-xs text-muted-foreground">
+                      <div className="flex items-center justify-between text-xs tabular-nums text-muted-foreground">
                         <span className="inline-flex items-center gap-1">
-                          <BookOpen className="h-3.5 w-3.5" />
+                          <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
                           {totalLessons} bài học
                         </span>
                         <span className="inline-flex items-center gap-1">
-                          <Clock className="h-3.5 w-3.5" />
-                          ~{course.estimated_hours} giờ
+                          <Clock className="h-3.5 w-3.5" aria-hidden="true" />~
+                          {course.estimated_hours} giờ
                         </span>
                       </div>
 
                       {isLoggedIn && totalLessons > 0 && (
                         <div className="space-y-1">
-                          <div className="flex items-center justify-between text-2xs text-muted-foreground">
+                          <div className="flex items-center justify-between text-2xs tabular-nums text-muted-foreground">
                             <span>Tiến độ của em</span>
                             <span className="font-semibold text-primary">
                               {doneLessons}/{totalLessons} ({pct}%)
                             </span>
                           </div>
-                          <div className="h-1.5 overflow-hidden rounded-full bg-muted">
+                          <div
+                            role="progressbar"
+                            aria-label={`Tiến độ khóa ${course.title}`}
+                            aria-valuenow={pct}
+                            aria-valuemin={0}
+                            aria-valuemax={100}
+                            className="h-1.5 overflow-hidden rounded-full bg-muted"
+                          >
                             <div
-                              className="h-full rounded-full bg-primary transition-all"
+                              className="h-full rounded-full bg-primary transition-all duration-300"
                               style={{ width: `${pct}%` }}
                             />
                           </div>
                         </div>
                       )}
 
-                      <div className="flex items-center justify-between border-t border-border/70 pt-2.5 text-xs font-medium text-primary">
+                      <div className="flex items-center justify-between border-t border-border/70 pt-3 text-xs font-semibold text-primary">
                         <span>{isLoggedIn ? "Vào học / Xem mục lục" : "Xem mục lục khóa học"}</span>
-                        <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+                        <ArrowRight
+                          className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5"
+                          aria-hidden="true"
+                        />
                       </div>
                     </div>
                   </CardContent>

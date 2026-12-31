@@ -22,9 +22,9 @@ export default async function StudentLayout({ children }: { children: React.Reac
   ]);
 
   const titleObj = gamData?.equipped_title
-    ? (Array.isArray(gamData.equipped_title)
+    ? ((Array.isArray(gamData.equipped_title)
         ? gamData.equipped_title[0]
-        : gamData.equipped_title) as { name?: string; color_token?: TitleColorToken } | null
+        : gamData.equipped_title) as { name?: string; color_token?: TitleColorToken } | null)
     : null;
 
   return (
@@ -38,9 +38,9 @@ export default async function StudentLayout({ children }: { children: React.Reac
         equippedTitleColor={titleObj?.color_token ?? null}
         unreadNotificationsCount={unreadCount ?? 0}
       />
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6">{children}</main>
-      <footer className="border-t border-border/80 py-4">
-        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 px-4 text-xs text-muted-foreground sm:flex-row">
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6">{children}</main>
+      <footer className="border-t border-border/80 bg-card pt-5 pb-24 lg:pb-5">
+        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 px-4 text-center text-xs text-muted-foreground sm:flex-row sm:px-6 sm:text-left">
           <span>N-learning — Kho học liệu tự học Tin học THCS (Lớp 6–9)</span>
           <BrandCredit />
         </div>

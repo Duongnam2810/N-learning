@@ -1,27 +1,28 @@
-import { BrandCredit } from "@/components/layout/footer";
+import { PublicFooter } from "@/components/layout/adaptive-navbar";
 import { PublicNavbar } from "@/components/layout/public-navbar";
 import { Badge, Card, CardContent } from "@/components/ui";
+import { getPillarTheme } from "@/lib/pillar-theme";
 import { renderRichContentWithMath } from "@/lib/sanitize";
 import { getCurrentProfile, getDefaultSchool } from "@/lib/supabase/auth";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { formatDate } from "@/lib/utils";
+import { cn, formatDate } from "@/lib/utils";
 import {
   LEVEL_LABELS,
   PILLAR_LABELS,
   type Announcement,
   type Course,
   type CourseCategory,
-  type CoursePillar,
 } from "@/types/database";
 import {
   ArrowRight,
   Award,
-  BookOpen,
+  CheckCircle2,
   Code2,
-  FileSpreadsheet,
   GraduationCap,
   Layers,
   Megaphone,
+  Play,
+  ShieldCheck,
   Sparkles,
   UserPlus,
 } from "lucide-react";
@@ -30,20 +31,6 @@ import Link from "next/link";
 
 export const metadata: Metadata = {
   title: "Kho học liệu tự học Tin học THCS (Lớp 6–9)",
-};
-
-const PILLAR_ICONS: Record<CoursePillar, typeof BookOpen> = {
-  sgk_kntt: BookOpen,
-  python: Code2,
-  ai_for_students: Sparkles,
-  office_skills: FileSpreadsheet,
-};
-
-const PILLAR_STYLES: Record<CoursePillar, string> = {
-  sgk_kntt: "bg-primary/10 text-primary border-primary/20",
-  python: "bg-success/10 text-success border-success/20",
-  ai_for_students: "bg-warning/10 text-warning border-warning/20",
-  office_skills: "bg-info/10 text-info border-info/20",
 };
 
 export default async function HomePage() {
@@ -80,93 +67,220 @@ export default async function HomePage() {
       <PublicNavbar schoolName={school?.name} profile={profile} />
 
       <main className="flex-1">
-        {/* Hero */}
-        <section className="relative overflow-hidden border-b border-border/80 bg-gradient-to-b from-primary/5 via-background to-background">
-          <div className="mx-auto max-w-6xl px-4 py-14 lg:py-20">
-            <div className="max-w-3xl space-y-5">
-              <Badge variant="primary" className="gap-1.5 px-3 py-1">
-                <GraduationCap className="h-3.5 w-3.5" />
-                Nền tảng tự học Tin học THCS — Lớp 6 đến Lớp 9
-              </Badge>
-              <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl lg:text-5xl">
-                Tự học vững kiến thức trên lớp, bứt phá{" "}
-                <span className="text-primary">Python, AI & Tin học văn phòng</span>
-              </h1>
-              <p className="text-base leading-relaxed text-muted-foreground sm:text-lg">
-                Kho học liệu tương tác bám sát bộ SGK <strong>Kết nối tri thức với cuộc sống</strong>{" "}
-                (tích hợp mở rộng nâng cao), kết hợp bài tập kéo thả – điền từ xen kẽ ngay trong bài,
-                lập trình Python, AI ứng dụng và dự án thực hành Word, Excel, PowerPoint.
-              </p>
+        {/* Hero — balanced 2-column desktop layout with interactive UI preview */}
+        <section className="relative overflow-hidden border-b border-border/80 bg-gradient-to-b from-primary/6 via-background to-background">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-edu-grid opacity-55 [mask-image:radial-gradient(ellipse_at_top,black_25%,transparent_75%)]"
+          />
+          <div className="relative mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:py-20">
+            <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-8">
+              <div className="space-y-5 lg:col-span-7">
+                <Badge variant="primary" className="gap-1.5 px-3 py-1">
+                  <GraduationCap className="h-3.5 w-3.5" aria-hidden="true" />
+                  Nền tảng tự học Tin học THCS — Lớp 6 đến Lớp 9
+                </Badge>
 
-              <div className="flex flex-wrap items-center gap-3 pt-2">
-                <Link
-                  href="/courses"
-                  className="inline-flex h-11 items-center gap-2 rounded-lg gradient-primary px-5 text-sm font-semibold text-white shadow-sm hover:opacity-95"
-                >
-                  <Layers className="h-4 w-4" />
-                  Khám phá kho khóa học
-                  <ArrowRight className="h-4 w-4" />
-                </Link>
-                {!profile ? (
+                <h1 className="text-3xl font-extrabold leading-[1.18] tracking-tight text-foreground sm:text-4xl lg:text-[2.75rem] lg:leading-[1.15]">
+                  Tự học vững kiến thức trên lớp, bứt phá{" "}
+                  <span className="text-primary">Python, AI &amp; Tin học văn phòng</span>
+                </h1>
+
+                <p className="max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg">
+                  Kho học liệu tương tác bám sát bộ SGK{" "}
+                  <strong className="font-semibold text-foreground">
+                    Kết nối tri thức với cuộc sống
+                  </strong>{" "}
+                  (tích hợp mở rộng nâng cao), kết hợp bài tập kéo thả – điền từ xen kẽ ngay trong
+                  bài, lập trình Python, AI ứng dụng và dự án thực hành Word, Excel, PowerPoint.
+                </p>
+
+                <div className="flex flex-wrap items-center gap-3 pt-1">
                   <Link
-                    href="/register"
-                    className="inline-flex h-11 items-center gap-2 rounded-lg border border-border bg-card px-5 text-sm font-semibold text-foreground hover:bg-muted"
+                    href="/courses"
+                    className="inline-flex h-11 items-center gap-2 rounded-lg gradient-primary px-5 text-sm font-semibold text-white shadow-card transition-all hover:opacity-95"
                   >
-                    <UserPlus className="h-4 w-4 text-primary" />
-                    Đăng ký miễn phí (không cần email)
+                    <Layers className="h-4 w-4" aria-hidden="true" />
+                    Khám phá kho khóa học
+                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
                   </Link>
-                ) : (
-                  <Link
-                    href={profile.role === "student" ? "/dashboard" : "/admin"}
-                    className="inline-flex h-11 items-center gap-2 rounded-lg border border-border bg-card px-5 text-sm font-semibold text-foreground hover:bg-muted"
-                  >
-                    Tiếp tục học tập
-                    <ArrowRight className="h-4 w-4" />
-                  </Link>
-                )}
+                  {!profile ? (
+                    <Link
+                      href="/register"
+                      className="inline-flex h-11 items-center gap-2 rounded-lg border border-border bg-card px-5 text-sm font-semibold text-foreground shadow-card transition-colors hover:border-primary/40 hover:bg-accent"
+                    >
+                      <UserPlus className="h-4 w-4 text-primary" aria-hidden="true" />
+                      Đăng ký miễn phí
+                    </Link>
+                  ) : (
+                    <Link
+                      href={profile.role === "student" ? "/dashboard" : "/admin"}
+                      className="inline-flex h-11 items-center gap-2 rounded-lg border border-border bg-card px-5 text-sm font-semibold text-foreground shadow-card transition-colors hover:border-primary/40 hover:bg-accent"
+                    >
+                      Tiếp tục học tập
+                      <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                    </Link>
+                  )}
+                </div>
+
+                {/* Quick value proof strip */}
+                <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-2 text-xs font-medium text-muted-foreground">
+                  <span className="inline-flex items-center gap-1.5">
+                    <CheckCircle2 className="h-4 w-4 text-success-text" aria-hidden="true" />
+                    Không bắt buộc email
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <CheckCircle2 className="h-4 w-4 text-success-text" aria-hidden="true" />
+                    Chạy Python &amp; Turtle trên trình duyệt
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <CheckCircle2 className="h-4 w-4 text-success-text" aria-hidden="true" />
+                    Chứng chỉ điện tử QR
+                  </span>
+                </div>
+              </div>
+
+              {/* Right visual preview card (zero heavy images, light & dark aware) */}
+              <div className="lg:col-span-5">
+                <div className="relative rounded-2xl border border-border bg-card p-4 shadow-dropdown sm:p-5">
+                  <div className="mb-3.5 flex items-center justify-between border-b border-border pb-3">
+                    <div className="flex items-center gap-2">
+                      <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-pillar-python/15 text-pillar-python-text">
+                        <Code2 className="h-4 w-4" aria-hidden="true" />
+                      </span>
+                      <div>
+                        <p className="text-xs font-bold text-foreground">Python Sandbox &amp; Turtle</p>
+                        <p className="text-2xs text-muted-foreground">Chạy trực tiếp · Chấm test tự động</p>
+                      </div>
+                    </div>
+                    <span className="inline-flex items-center gap-1 rounded-full bg-success/12 px-2 py-0.5 text-2xs font-semibold text-success-text">
+                      <Play className="h-2.5 w-2.5 fill-current" aria-hidden="true" />
+                      Trực tuyến
+                    </span>
+                  </div>
+
+                  {/* Mini Code + Turtle visual split */}
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-12">
+                    <div className="rounded-xl border border-border bg-slate-950 p-3 font-mono text-2xs leading-relaxed text-slate-200 sm:col-span-7">
+                      <p className="text-slate-400"># Vẽ ngôi sao 5 cánh</p>
+                      <p>
+                        <span className="text-indigo-400">import</span> turtle
+                      </p>
+                      <p>t = turtle.Turtle()</p>
+                      <p>
+                        <span className="text-indigo-400">for</span> _ <span className="text-indigo-400">in</span>{" "}
+                        <span className="text-emerald-400">range</span>(5):
+                      </p>
+                      <p className="pl-3">t.forward(120)</p>
+                      <p className="pl-3">t.right(144)</p>
+                    </div>
+
+                    <div className="flex flex-col items-center justify-center rounded-xl border border-border bg-muted/45 p-3 sm:col-span-5">
+                      <svg
+                        viewBox="0 0 120 120"
+                        className="h-24 w-24 text-primary"
+                        role="img"
+                        aria-label="Minh họa đồ họa Turtle hình ngôi sao 5 cánh"
+                      >
+                        <polygon
+                          points="60,12 73,44 108,46 80,68 89,102 60,82 31,102 40,68 12,46 47,44"
+                          fill="currentColor"
+                          fillOpacity="0.16"
+                          stroke="currentColor"
+                          strokeWidth="3.5"
+                          strokeLinejoin="round"
+                        />
+                      </svg>
+                      <span className="mt-1 text-2xs font-medium text-muted-foreground">
+                        Turtle Canvas
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Mini feature pills at bottom of preview */}
+                  <div className="mt-3.5 grid grid-cols-2 gap-2.5">
+                    <div className="flex items-center gap-2 rounded-xl border border-border bg-background p-2.5">
+                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-pillar-ai/15 text-pillar-ai-text">
+                        <Sparkles className="h-4 w-4" aria-hidden="true" />
+                      </span>
+                      <div className="min-w-0">
+                        <p className="truncate text-xs font-bold tabular-nums text-foreground">
+                          8 dạng bài tập
+                        </p>
+                        <p className="truncate text-2xs text-muted-foreground">Kéo thả · Điền từ · Code</p>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-2 rounded-xl border border-border bg-background p-2.5">
+                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-pillar-office/15 text-pillar-office-text">
+                        <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+                      </span>
+                      <div className="min-w-0">
+                        <p className="truncate text-xs font-bold text-foreground">Chứng chỉ QR</p>
+                        <p className="truncate text-2xs text-muted-foreground">Xuất PDF/PNG xác thực</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
         </section>
 
         {/* 4 Course Pillars */}
-        <section className="mx-auto max-w-6xl px-4 py-12">
-          <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+        <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:py-14">
+          <div className="mb-7 flex flex-wrap items-end justify-between gap-3">
             <div>
-              <h2 className="text-2xl font-bold tracking-tight">4 Trụ cột học liệu cốt lõi</h2>
+              <h2 className="text-2xl font-bold tracking-tight text-foreground">
+                4 Trụ cột học liệu cốt lõi
+              </h2>
               <p className="mt-1 text-sm text-muted-foreground">
                 Lộ trình rõ ràng từ chương trình chính khóa SGK 6–9 đến các kỹ năng số chuyên sâu.
               </p>
             </div>
             <Link
               href="/courses"
-              className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline"
+              className="inline-flex items-center gap-1 text-sm font-semibold text-primary hover:underline"
             >
               Xem toàn bộ khóa học
-              <ArrowRight className="h-4 w-4" />
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </div>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {catList.map((cat) => {
-              const Icon = PILLAR_ICONS[cat.pillar] || BookOpen;
+              const theme = getPillarTheme(cat.pillar);
+              const Icon = theme.icon;
               return (
                 <Link key={cat.id} href={`/courses?pillar=${cat.slug}`} className="group block">
-                  <Card className="h-full transition-all hover:border-primary/40 hover:shadow-dropdown">
+                  <Card
+                    className={cn(
+                      "h-full overflow-hidden transition-all duration-200 hover:-translate-y-0.5 hover:shadow-dropdown",
+                      theme.borderHoverClass,
+                    )}
+                  >
+                    <div className={cn("h-1.5 w-full", theme.topBarClass)} />
                     <CardContent className="flex h-full flex-col gap-3 pt-5">
                       <div
-                        className={`flex h-11 w-11 items-center justify-center rounded-xl border ${PILLAR_STYLES[cat.pillar]}`}
+                        className={cn(
+                          "flex h-11 w-11 items-center justify-center rounded-xl border",
+                          theme.iconBoxClass,
+                        )}
                       >
-                        <Icon className="h-5 w-5" />
+                        <Icon className="h-5 w-5" aria-hidden="true" />
                       </div>
-                      <h3 className="text-base font-semibold text-foreground group-hover:text-primary">
+                      <h3 className="text-base font-bold text-foreground transition-colors group-hover:text-primary">
                         {cat.name}
                       </h3>
                       <p className="flex-1 text-xs leading-relaxed text-muted-foreground">
                         {cat.short_description}
                       </p>
-                      <span className="inline-flex items-center gap-1 text-xs font-medium text-primary">
-                        Xem lộ trình <ArrowRight className="h-3.5 w-3.5" />
+                      <span className="inline-flex items-center gap-1 text-xs font-semibold text-primary">
+                        Xem lộ trình{" "}
+                        <ArrowRight
+                          className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5"
+                          aria-hidden="true"
+                        />
                       </span>
                     </CardContent>
                   </Card>
@@ -177,58 +291,88 @@ export default async function HomePage() {
         </section>
 
         {/* Featured Courses */}
-        <section className="border-y border-border/80 bg-muted/25">
-          <div className="mx-auto max-w-6xl px-4 py-12">
-            <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+        <section className="border-y border-border/80 bg-muted/30">
+          <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:py-14">
+            <div className="mb-7 flex flex-wrap items-end justify-between gap-3">
               <div>
-                <h2 className="text-2xl font-bold tracking-tight">Khóa học nổi bật</h2>
+                <h2 className="text-2xl font-bold tracking-tight text-foreground">
+                  Khóa học nổi bật
+                </h2>
                 <p className="mt-1 text-sm text-muted-foreground">
-                  Xem trước mục lục chi tiết từng khóa — đăng nhập để bắt đầu học và tích lũy chứng chỉ.
+                  Xem trước mục lục chi tiết từng khóa — đăng nhập để bắt đầu học và tích lũy chứng
+                  chỉ.
                 </p>
               </div>
               <Link
                 href="/courses"
-                className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline"
+                className="inline-flex items-center gap-1 text-sm font-semibold text-primary hover:underline"
               >
-                Lọc theo khối & cấp độ <ArrowRight className="h-4 w-4" />
+                Lọc theo khối &amp; cấp độ <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
             </div>
 
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
               {courseList.map((course) => {
                 const pillar = course.category?.pillar ?? "sgk_kntt";
+                const theme = getPillarTheme(pillar);
+                const PillarIcon = theme.icon;
+
                 return (
                   <Link key={course.id} href={`/courses/${course.slug}`} className="group block">
-                    <Card className="flex h-full flex-col transition-all hover:border-primary/40 hover:shadow-dropdown">
-                      <CardContent className="flex flex-1 flex-col gap-2.5 pt-5">
-                        <div className="flex flex-wrap items-center gap-1.5">
-                          <Badge variant="outline" className="text-2xs">
-                            {PILLAR_LABELS[pillar]}
-                          </Badge>
-                          {course.grade_level ? (
-                            <Badge variant="primary" className="text-2xs">
-                              Lớp {course.grade_level}
-                            </Badge>
-                          ) : (
-                            <Badge variant="secondary" className="text-2xs">
-                              {LEVEL_LABELS[course.level]}
-                            </Badge>
+                    <Card
+                      className={cn(
+                        "flex h-full flex-col overflow-hidden transition-all duration-200 hover:-translate-y-0.5 hover:shadow-dropdown",
+                        theme.borderHoverClass,
+                      )}
+                    >
+                      {/* Pillar Accent Banner */}
+                      <div
+                        className={cn(
+                          "flex items-center justify-between gap-2 px-4 py-2.5",
+                          theme.bannerBgClass,
+                        )}
+                      >
+                        <span
+                          className={cn(
+                            "inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-2xs font-semibold",
+                            theme.badgeClass,
                           )}
-                        </div>
-                        <h3 className="line-clamp-2 text-base font-semibold group-hover:text-primary">
+                        >
+                          <PillarIcon className="h-3 w-3 shrink-0" aria-hidden="true" />
+                          {PILLAR_LABELS[pillar]}
+                        </span>
+                        {course.grade_level ? (
+                          <Badge variant="primary" className="text-2xs">
+                            Lớp {course.grade_level}
+                          </Badge>
+                        ) : (
+                          <Badge variant="secondary" className="text-2xs">
+                            {LEVEL_LABELS[course.level]}
+                          </Badge>
+                        )}
+                      </div>
+
+                      <CardContent className="flex flex-1 flex-col gap-2.5 pt-4">
+                        <h3 className="line-clamp-2 text-base font-bold leading-snug text-foreground transition-colors group-hover:text-primary">
                           {course.title}
                         </h3>
                         {course.subtitle && (
-                          <p className="line-clamp-2 flex-1 text-xs text-muted-foreground">
+                          <p className="line-clamp-2 flex-1 text-xs leading-relaxed text-muted-foreground">
                             {course.subtitle}
                           </p>
                         )}
-                        <div className="mt-2 flex items-center justify-between border-t border-border/70 pt-2.5 text-xs text-muted-foreground">
-                          <span className="inline-flex items-center gap-1">
-                            <Award className="h-3.5 w-3.5 text-warning" />
-                            Có chứng chỉ
+                        <div className="mt-2 flex items-center justify-between border-t border-border/70 pt-3 text-xs text-muted-foreground">
+                          <span className="inline-flex items-center gap-1 font-medium text-warning-text">
+                            <Award className="h-3.5 w-3.5 text-warning" aria-hidden="true" />
+                            Chứng chỉ QR
                           </span>
-                          <span className="font-medium text-primary">Xem mục lục →</span>
+                          <span className="inline-flex items-center gap-1 font-semibold text-primary">
+                            Mục lục
+                            <ArrowRight
+                              className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5"
+                              aria-hidden="true"
+                            />
+                          </span>
                         </div>
                       </CardContent>
                     </Card>
@@ -241,24 +385,26 @@ export default async function HomePage() {
 
         {/* Public Announcements */}
         {announcementList.length > 0 && (
-          <section className="mx-auto max-w-6xl px-4 py-12">
-            <h2 className="mb-4 flex items-center gap-2 text-xl font-bold">
-              <Megaphone className="h-5 w-5 text-primary" />
+          <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
+            <h2 className="mb-5 flex items-center gap-2 text-xl font-bold text-foreground">
+              <Megaphone className="h-5 w-5 text-primary" aria-hidden="true" />
               Thông báo từ giáo viên
             </h2>
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               {announcementList.map((a) => (
                 <Card key={a.id}>
                   <CardContent className="space-y-2 pt-5">
-                    <div className="flex items-center justify-between gap-2">
-                      <h3 className="font-semibold text-foreground">{a.title}</h3>
-                      <span className="shrink-0 text-xs text-muted-foreground">
+                    <div className="flex items-start justify-between gap-2">
+                      <h3 className="font-bold text-foreground">{a.title}</h3>
+                      <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
                         {formatDate(a.published_at)}
                       </span>
                     </div>
                     <div
-                      className="prose prose-sm max-w-none text-muted-foreground dark:prose-invert"
-                      dangerouslySetInnerHTML={{ __html: renderRichContentWithMath(a.content_html) }}
+                      className="prose prose-sm max-w-none text-muted-foreground"
+                      dangerouslySetInnerHTML={{
+                        __html: renderRichContentWithMath(a.content_html),
+                      }}
                     />
                   </CardContent>
                 </Card>
@@ -268,14 +414,9 @@ export default async function HomePage() {
         )}
       </main>
 
-      <footer className="border-t border-border/80 bg-card py-6">
-        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 px-4 text-xs text-muted-foreground sm:flex-row">
-          <span>
-            {school?.name || "N-learning"} — Kho học liệu tự học Tin học THCS (Lớp 6–9)
-          </span>
-          <BrandCredit />
-        </div>
-      </footer>
+      <PublicFooter
+        caption={`${school?.name || "N-learning"} — Kho học liệu tự học Tin học THCS (Lớp 6–9)`}
+      />
     </div>
   );
 }

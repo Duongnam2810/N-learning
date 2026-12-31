@@ -19,7 +19,7 @@ import {
   Terminal,
   Trash2,
 } from "lucide-react";
-import { useEffect, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { deletePythonSnippetAction, savePythonSnippetAction } from "./actions";
 
@@ -102,6 +102,7 @@ export function PythonSandboxClient({
   const [result, setResult] = useState<PythonRunResult | null>(null);
   const [outputTab, setOutputTab] = useState<"console" | "turtle" | "stdin">("console");
   const [isSaving, startTransition] = useTransition();
+  const outputPanelRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     return pyodideRunner.subscribeStatus(setRuntimeStatus);
@@ -146,6 +147,9 @@ export function PythonSandboxClient({
       setOutputTab(res.ok ? "turtle" : "console");
     } else {
       setOutputTab("console");
+    }
+    if (typeof window !== "undefined" && window.innerWidth < 1024) {
+      outputPanelRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
   }
 
@@ -254,32 +258,34 @@ export function PythonSandboxClient({
           />
         </div>
         <div className="space-y-1.5">
-          <label className="block text-sm font-medium leading-none">Chế độ hiển thị chính</label>
-          <div className="grid h-9 grid-cols-2 gap-1.5">
+          <span className="block text-sm font-medium leading-none">Chế độ hiển thị chính</span>
+          <div className="grid h-10 grid-cols-2 gap-1.5 sm:h-9">
             <button
               type="button"
+              aria-pressed={mode === "standard"}
               onClick={() => {
                 setMode("standard");
                 setOutputTab("console");
               }}
               className={`rounded-lg border text-xs font-semibold transition-colors ${
                 mode === "standard"
-                  ? "border-primary bg-primary/10 text-primary"
-                  : "border-border bg-card text-muted-foreground"
+                  ? "border-primary bg-primary/12 text-primary"
+                  : "border-border bg-card text-muted-foreground hover:text-foreground"
               }`}
             >
               Console chuẩn
             </button>
             <button
               type="button"
+              aria-pressed={mode === "turtle"}
               onClick={() => {
                 setMode("turtle");
                 setOutputTab("turtle");
               }}
               className={`rounded-lg border text-xs font-semibold transition-colors ${
                 mode === "turtle"
-                  ? "border-primary bg-primary/10 text-primary"
-                  : "border-border bg-card text-muted-foreground"
+                  ? "border-primary bg-primary/12 text-primary"
+                  : "border-border bg-card text-muted-foreground hover:text-foreground"
               }`}
             >
               Đồ họa Turtle
@@ -299,7 +305,10 @@ export function PythonSandboxClient({
           />
         </div>
 
-        <div className="flex flex-col rounded-xl border border-border bg-card shadow-card lg:col-span-5">
+        <div
+          ref={outputPanelRef}
+          className="flex flex-col rounded-xl border border-border bg-card shadow-card lg:col-span-5"
+        >
           <div className="flex items-center gap-1 border-b border-border bg-muted/40 px-2.5 py-2">
             <button
               type="button"

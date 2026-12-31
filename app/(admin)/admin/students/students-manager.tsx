@@ -199,11 +199,12 @@ export function StudentsManager({
             </CardDescription>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <a href="/api/students/template">
-              <Button variant="outline" size="sm">
-                <Download className="h-4 w-4" />
-                Tải file mẫu Excel
-              </Button>
+            <a
+              href="/api/students/template"
+              className="inline-flex h-9 items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-border bg-card px-3 text-xs font-medium text-foreground transition-colors hover:border-primary/40 hover:bg-accent sm:h-8"
+            >
+              <Download className="h-4 w-4" aria-hidden="true" />
+              Tải file mẫu Excel
             </a>
             <input
               ref={fileInputRef}

@@ -1,5 +1,6 @@
 import { cn } from "@/lib/utils";
-import { Field, fieldClass, fieldId } from "./input";
+import { useId } from "react";
+import { Field, fieldClass } from "./input";
 
 interface TextareaProps extends React.TextareaHTMLAttributes<HTMLTextAreaElement> {
   label?: string;
@@ -8,7 +9,8 @@ interface TextareaProps extends React.TextareaHTMLAttributes<HTMLTextAreaElement
 }
 
 export function Textarea({ className, label, error, hint, id, ...props }: TextareaProps) {
-  const textareaId = fieldId(id, label);
+  const generatedId = useId();
+  const textareaId = id || generatedId;
 
   return (
     <Field id={textareaId} label={label} error={error} hint={hint}>

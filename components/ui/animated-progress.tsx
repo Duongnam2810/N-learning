@@ -23,7 +23,7 @@ const variantStyles: Record<ProgressVariant, string> = {
   warning: "bg-warning",
   danger: "bg-destructive",
   info: "bg-info",
-  gradient: "bg-gradient-to-r from-primary via-purple-500 to-pink-500",
+  gradient: "gradient-primary",
 };
 
 const sizeStyles = { sm: "h-1", md: "h-2", lg: "h-3" };

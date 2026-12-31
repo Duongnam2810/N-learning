@@ -219,6 +219,7 @@ export function ISpringUploader({ entryUrl, storagePrefix, onChange }: ISpringUp
               variant="ghost"
               className="text-destructive"
               onClick={() => onChange({ entryUrl: "", storagePrefix: "" })}
+              aria-label="Gỡ gói iSpring"
               title="Gỡ gói iSpring"
             >
               <Trash2 className="h-4 w-4" />

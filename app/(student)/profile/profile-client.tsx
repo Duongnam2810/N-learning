@@ -8,6 +8,7 @@ import {
 } from "@/components/certificates/certificate-exporter";
 import { TitleBadge } from "@/components/gamification/title-badge";
 import { Badge, Button, Card, CardContent, Input } from "@/components/ui";
+import { getLevelProgress } from "@/lib/gamification";
 import { formatDate } from "@/lib/utils";
 import type {
   CertificateRecord,
@@ -104,6 +105,7 @@ export function ProfileClient({
   const unlockedTitleSet = new Set(unlockedTitleIds);
   const unlockedBadgeSet = new Set(unlockedBadgeIds);
   const activeTitle = titles.find((t) => t.id === equippedTitleId) || null;
+  const lvl = getLevelProgress(totalXp, currentLevel);
 
   function handleJoinClass(e: React.FormEvent) {
     e.preventDefault();
@@ -197,21 +199,39 @@ export function ProfileClient({
                   )}
                 </div>
               </div>
-              <div className="rounded-lg border border-border bg-background p-3">
-                <p className="text-2xs text-muted-foreground">Kinh nghiệm & Cấp độ</p>
-                <p className="flex items-center gap-1.5 font-bold text-primary">
-                  <Sparkles className="h-4 w-4" />
-                  Level {currentLevel} · {totalXp} XP
+              <div className="rounded-xl border border-border bg-background p-3.5">
+                <p className="text-2xs text-muted-foreground">Kinh nghiệm &amp; Cấp độ</p>
+                <p className="mt-0.5 flex items-center gap-1.5 font-bold tabular-nums text-primary">
+                  <Sparkles className="h-4 w-4" aria-hidden="true" />
+                  Level {lvl.level} · {totalXp} XP
                 </p>
+                <div className="mt-2 space-y-1">
+                  <div
+                    role="progressbar"
+                    aria-label="Tiến độ XP lên cấp tiếp theo"
+                    aria-valuenow={lvl.progressPercent}
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    className="h-1.5 overflow-hidden rounded-full bg-muted"
+                  >
+                    <div
+                      className="h-full rounded-full gradient-primary"
+                      style={{ width: `${lvl.progressPercent}%` }}
+                    />
+                  </div>
+                  <p className="text-2xs tabular-nums text-muted-foreground">
+                    Còn {lvl.xpRemaining} XP lên Lv.{lvl.level + 1}
+                  </p>
+                </div>
               </div>
-              <div className="rounded-lg border border-border bg-background p-3">
-                <p className="text-2xs text-muted-foreground">Chuỗi ngày & Bài đã hoàn thành</p>
-                <p className="flex items-center gap-2 font-bold">
-                  <span className="inline-flex items-center gap-1 text-warning">
-                    <Flame className="h-4 w-4" /> {currentStreak} ngày
+              <div className="rounded-xl border border-border bg-background p-3.5">
+                <p className="text-2xs text-muted-foreground">Chuỗi ngày &amp; Bài đã hoàn thành</p>
+                <p className="mt-1 flex items-center gap-2 font-bold tabular-nums">
+                  <span className="inline-flex items-center gap-1 text-warning-text">
+                    <Flame className="h-4 w-4 text-warning" aria-hidden="true" /> {currentStreak} ngày
                   </span>
                   <span className="text-muted-foreground">·</span>
-                  <span className="text-success">{completedCount} bài</span>
+                  <span className="text-success-text">{completedCount} bài</span>
                 </p>
               </div>
             </div>
@@ -279,12 +299,12 @@ export function ProfileClient({
                       <h3 className="mt-1 text-base font-bold text-foreground">
                         {cert.course_title}
                       </h3>
-                      <p className="mt-0.5 font-mono text-2xs text-muted-foreground">
-                        Mã QR: <strong>{cert.verification_code}</strong> · Cấp ngày{" "}
-                        {formatDate(cert.issued_at)}
+                      <p className="mt-0.5 break-all font-mono text-2xs text-muted-foreground">
+                        Mã QR: <strong className="text-foreground">{cert.verification_code}</strong>{" "}
+                        · Cấp ngày {formatDate(cert.issued_at)}
                       </p>
                     </div>
-                    <Badge variant="success" className="text-2xs">
+                    <Badge variant="success" className="text-2xs tabular-nums">
                       Test {cert.final_test_score}%
                     </Badge>
                   </div>
@@ -296,7 +316,7 @@ export function ProfileClient({
                       isLoading={exportingCertId === `${cert.id}-pdf`}
                       onClick={() => handleExport(cert, "pdf")}
                     >
-                      <Download className="h-3.5 w-3.5" />
+                      <Download className="h-3.5 w-3.5" aria-hidden="true" />
                       Tải PDF
                     </Button>
                     <Button
@@ -306,15 +326,15 @@ export function ProfileClient({
                       isLoading={exportingCertId === `${cert.id}-png`}
                       onClick={() => handleExport(cert, "png")}
                     >
-                      <Download className="h-3.5 w-3.5" />
+                      <Download className="h-3.5 w-3.5" aria-hidden="true" />
                       Tải PNG
                     </Button>
                     <Link
                       href={`/verify/${encodeURIComponent(cert.verification_code)}`}
                       target="_blank"
-                      className="inline-flex h-8 items-center gap-1 rounded-lg border border-border bg-card px-2.5 text-xs font-medium text-primary hover:bg-muted"
+                      className="inline-flex h-9 items-center gap-1 rounded-lg border border-border bg-card px-3 text-xs font-semibold text-primary transition-colors hover:bg-accent sm:h-8"
                     >
-                      <ExternalLink className="h-3.5 w-3.5" />
+                      <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                       Link xác thực QR
                     </Link>
                   </div>

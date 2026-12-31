@@ -85,37 +85,39 @@ export default async function AdminDashboardPage() {
     {
       label: "Học sinh trong trường",
       value: schoolStudentsCount ?? 0,
+      sub: `${classesCount ?? 0} lớp đang hoạt động`,
       icon: Users,
       href: "/admin/students",
     },
     {
       label: "Học sinh tự do",
       value: externalStudentsCount ?? 0,
+      sub: "Đăng ký tự học trực tuyến",
       icon: GraduationCap,
       href: "/admin/students",
     },
     {
-      label: "Lớp học / Khóa học",
-      value: `${classesCount ?? 0} / ${coursesCount ?? 0}`,
+      label: "Khóa học / Bài giảng",
+      value: `${coursesCount ?? 0} / ${lessonsCount ?? 0}`,
+      sub: `${questionsCount ?? 0} câu hỏi ngân hàng`,
       icon: School,
       href: "/admin/courses",
     },
     {
       label: "Bài thực hành chờ chấm",
       value: pendingSubsCount ?? 0,
+      sub: "Nhấn để mở hàng đợi chấm",
       icon: FileCheck2,
       href: "/admin/submissions",
     },
     {
-      label: "Chứng chỉ đã cấp",
+      label: "Chứng chỉ QR đã cấp",
       value: certsIssuedCount ?? 0,
+      sub: "Tự động cấp & xác thực",
       icon: Award,
       href: "/admin/courses",
     },
   ];
-
-  void lessonsCount;
-  void questionsCount;
 
   return (
     <div className="space-y-6">
@@ -124,18 +126,21 @@ export default async function AdminDashboardPage() {
         description={`Xin chào ${profile.full_name} — quản lý kho học liệu 4 trụ cột, câu hỏi tương tác và tiến độ học sinh.`}
       />
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
+      <div className="grid grid-cols-2 gap-3.5 lg:grid-cols-3 2xl:grid-cols-5">
         {stats.map((s) => {
           const Icon = s.icon;
           return (
             <Link key={s.label} href={s.href} className="group block">
-              <Card className="h-full transition-colors hover:border-primary/40">
-                <CardContent className="space-y-2 pt-5">
-                  <div className="flex items-center justify-between text-muted-foreground">
-                    <span className="text-xs font-medium">{s.label}</span>
-                    <Icon className="h-4 w-4 text-primary" />
+              <Card className="h-full transition-all duration-150 hover:border-primary/45 hover:shadow-dropdown">
+                <CardContent className="space-y-1.5 pt-5">
+                  <div className="flex items-center justify-between gap-2 text-muted-foreground">
+                    <span className="text-xs font-medium leading-snug">{s.label}</span>
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                      <Icon className="h-4 w-4" aria-hidden="true" />
+                    </span>
                   </div>
-                  <p className="text-2xl font-bold text-foreground">{s.value}</p>
+                  <p className="text-2xl font-extrabold tabular-nums text-foreground">{s.value}</p>
+                  <p className="truncate text-2xs text-muted-foreground">{s.sub}</p>
                 </CardContent>
               </Card>
             </Link>
@@ -145,42 +150,57 @@ export default async function AdminDashboardPage() {
 
       {/* Quick Actions */}
       <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-        <Link href="/admin/courses" className="block">
-          <Card className="h-full transition-colors hover:border-primary/40">
-            <CardContent className="flex items-center justify-between pt-5">
+        <Link href="/admin/courses" className="group block">
+          <Card className="h-full transition-all duration-150 hover:border-primary/45 hover:shadow-dropdown">
+            <CardContent className="flex items-center justify-between gap-3 pt-5">
               <div>
-                <h2 className="text-sm font-bold">Soạn bài giảng theo khối</h2>
+                <h2 className="text-sm font-bold text-foreground group-hover:text-primary">
+                  Soạn bài giảng theo khối
+                </h2>
                 <p className="mt-0.5 text-xs text-muted-foreground">
-                  Văn bản, video, iSpring HTML5, file mẫu & bài tập xen kẽ
+                  Văn bản, video, iSpring HTML5, Python, file mẫu &amp; bài tập xen kẽ
                 </p>
               </div>
-              <ArrowRight className="h-4 w-4 text-primary" />
+              <ArrowRight
+                className="h-4 w-4 shrink-0 text-primary transition-transform group-hover:translate-x-0.5"
+                aria-hidden="true"
+              />
             </CardContent>
           </Card>
         </Link>
-        <Link href="/admin/questions" className="block">
-          <Card className="h-full transition-colors hover:border-primary/40">
-            <CardContent className="flex items-center justify-between pt-5">
+        <Link href="/admin/questions" className="group block">
+          <Card className="h-full transition-all duration-150 hover:border-primary/45 hover:shadow-dropdown">
+            <CardContent className="flex items-center justify-between gap-3 pt-5">
               <div>
-                <h2 className="text-sm font-bold">Ngân hàng 7 dạng bài tập</h2>
+                <h2 className="text-sm font-bold text-foreground group-hover:text-primary">
+                  Ngân hàng 8 dạng bài tập
+                </h2>
                 <p className="mt-0.5 text-xs text-muted-foreground">
-                  Trắc nghiệm GDPT 2018, kéo thả ghép cặp, sắp xếp, điền từ
+                  Trắc nghiệm GDPT 2018, kéo thả, sắp xếp, điền từ &amp; Python chấm test
                 </p>
               </div>
-              <ArrowRight className="h-4 w-4 text-primary" />
+              <ArrowRight
+                className="h-4 w-4 shrink-0 text-primary transition-transform group-hover:translate-x-0.5"
+                aria-hidden="true"
+              />
             </CardContent>
           </Card>
         </Link>
-        <Link href="/admin/students" className="block">
-          <Card className="h-full transition-colors hover:border-primary/40">
-            <CardContent className="flex items-center justify-between pt-5">
+        <Link href="/admin/students" className="group block">
+          <Card className="h-full transition-all duration-150 hover:border-primary/45 hover:shadow-dropdown">
+            <CardContent className="flex items-center justify-between gap-3 pt-5">
               <div>
-                <h2 className="text-sm font-bold">Import Excel học sinh</h2>
+                <h2 className="text-sm font-bold text-foreground group-hover:text-primary">
+                  Import Excel học sinh
+                </h2>
                 <p className="mt-0.5 text-xs text-muted-foreground">
-                  Tạo hàng loạt tài khoản lớp & xuất phiếu tài khoản CSV
+                  Tạo hàng loạt tài khoản lớp &amp; xuất phiếu tài khoản CSV
                 </p>
               </div>
-              <ArrowRight className="h-4 w-4 text-primary" />
+              <ArrowRight
+                className="h-4 w-4 shrink-0 text-primary transition-transform group-hover:translate-x-0.5"
+                aria-hidden="true"
+              />
             </CardContent>
           </Card>
         </Link>

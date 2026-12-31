@@ -203,10 +203,11 @@ export function TurtleCanvas({ ops }: { ops: TurtleOp[] }) {
             <button
               key={val}
               type="button"
+              aria-pressed={speed === val}
               onClick={() => setSpeed(val)}
-              className={`rounded-md border px-2 py-0.5 font-medium transition-colors ${
+              className={`min-h-8 rounded-md border px-2.5 py-1 text-2xs font-medium transition-colors sm:min-h-7 ${
                 speed === val
-                  ? "border-primary bg-primary/10 text-primary"
+                  ? "border-primary bg-primary/12 text-primary"
                   : "border-border bg-card text-muted-foreground hover:text-foreground"
               }`}
             >
@@ -221,9 +222,11 @@ export function TurtleCanvas({ ops }: { ops: TurtleOp[] }) {
             size="sm"
             variant="outline"
             onClick={() => setShowGrid((g) => !g)}
+            aria-label={showGrid ? "Ẩn lưới tọa độ" : "Hiện lưới tọa độ"}
+            aria-pressed={showGrid}
             title="Bật/tắt lưới tọa độ"
           >
-            <Grid className="h-3.5 w-3.5" />
+            <Grid className="h-3.5 w-3.5" aria-hidden="true" />
             <span className="hidden sm:inline">{showGrid ? "Ẩn lưới" : "Hiện lưới"}</span>
           </Button>
           {ops.length > 0 && (

@@ -9,7 +9,7 @@ export function Checkbox({ className, label, ...props }: CheckboxProps) {
     <input
       type="checkbox"
       className={cn(
-        "h-4 w-4 shrink-0 cursor-pointer rounded border-input accent-primary disabled:cursor-not-allowed disabled:opacity-50",
+        "h-4 w-4 shrink-0 cursor-pointer rounded border-input accent-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-50",
         className,
       )}
       {...props}
@@ -19,9 +19,9 @@ export function Checkbox({ className, label, ...props }: CheckboxProps) {
   if (!label) return box;
 
   return (
-    <label className="flex w-fit cursor-pointer items-center gap-2 text-sm text-foreground">
+    <label className="flex w-fit cursor-pointer items-center gap-2.5 py-0.5 text-sm text-foreground select-none">
       {box}
-      {label}
+      <span>{label}</span>
     </label>
   );
 }

@@ -6,6 +6,7 @@ interface EmptyStateProps {
   icon?: React.ReactNode;
   title: string;
   description?: string;
+  headingAs?: "h2" | "h3" | "p";
   action?: {
     label: string;
     onClick: () => void;
@@ -13,23 +14,33 @@ interface EmptyStateProps {
   className?: string;
 }
 
-export function EmptyState({ icon, title, description, action, className }: EmptyStateProps) {
+export function EmptyState({
+  icon,
+  title,
+  description,
+  headingAs = "p",
+  action,
+  className,
+}: EmptyStateProps) {
+  const HeadingTag = headingAs;
   return (
     <div
       className={cn(
-        "flex flex-col items-center justify-center rounded-xl border border-dashed border-border bg-muted/30 px-6 py-16 text-center animate-fade-in",
+        "flex flex-col items-center justify-center rounded-xl border border-dashed border-border bg-muted/30 px-6 py-12 text-center animate-fade-in",
         className,
       )}
     >
-      <div className="flex h-16 w-16 items-center justify-center rounded-xl bg-muted text-muted-foreground">
-        {icon || <Inbox className="h-8 w-8" />}
+      <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-muted text-muted-foreground">
+        {icon || <Inbox className="h-7 w-7" />}
       </div>
-      <h3 className="mt-4 text-lg font-semibold">{title}</h3>
+      <HeadingTag className="mt-4 text-base font-semibold text-foreground">{title}</HeadingTag>
       {description && (
-        <p className="mt-1.5 max-w-sm text-sm text-muted-foreground">{description}</p>
+        <p className="mt-1.5 max-w-sm text-sm leading-relaxed text-muted-foreground">
+          {description}
+        </p>
       )}
       {action && (
-        <Button onClick={action.onClick} className="mt-4">
+        <Button type="button" onClick={action.onClick} className="mt-4">
           {action.label}
         </Button>
       )}

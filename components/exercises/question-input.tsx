@@ -352,6 +352,10 @@ function DragMatchInput({
           return (
             <div
               key={left.id}
+              role="button"
+              tabIndex={disabled ? -1 : 0}
+              aria-disabled={disabled}
+              aria-label={`Ô ghép cho: ${left.text}`}
               onDragOver={(e) => {
                 if (!disabled) e.preventDefault();
               }}
@@ -364,16 +368,22 @@ function DragMatchInput({
               onClick={() => {
                 if (selectedRightId) assignPair(left.id, selectedRightId);
               }}
+              onKeyDown={(e) => {
+                if ((e.key === "Enter" || e.key === " ") && selectedRightId && !disabled) {
+                  e.preventDefault();
+                  assignPair(left.id, selectedRightId);
+                }
+              }}
               className={cn(
                 "grid grid-cols-1 items-center gap-2 rounded-lg border p-3 transition-colors sm:grid-cols-2",
                 selectedRightId && !disabled
-                  ? "cursor-pointer border-primary/50 bg-primary/5"
+                  ? "cursor-pointer border-primary/50 bg-primary/8"
                   : "border-border bg-background",
               )}
             >
               <div className="text-sm font-medium text-foreground">{left.text}</div>
 
-              <div className="flex items-center justify-between gap-2 rounded-lg border border-dashed border-border bg-card px-3 py-2 text-sm">
+              <div className="flex min-h-10 items-center justify-between gap-2 rounded-lg border border-dashed border-border bg-card px-3 py-2 text-sm">
                 {matchedRight ? (
                   <>
                     <span className="font-medium text-primary">{matchedRight.text}</span>
@@ -385,15 +395,15 @@ function DragMatchInput({
                           e.stopPropagation();
                           removePair(left.id);
                         }}
-                        className="rounded-md p-0.5 text-muted-foreground hover:bg-muted hover:text-destructive"
+                        className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-destructive-text"
                       >
-                        <X className="h-3.5 w-3.5" />
+                        <X className="h-4 w-4" />
                       </button>
                     )}
                   </>
                 ) : (
                   <span className="text-xs text-muted-foreground">
-                    {selectedRightId ? "Chạm vào đây để thả thẻ đang chọn" : "Thả hoặc chạm để ghép..."}
+                    {selectedRightId ? "Chạm hoặc nhấn Enter để thả thẻ đang chọn" : "Thả hoặc chạm để ghép..."}
                   </span>
                 )}
               </div>
@@ -436,11 +446,11 @@ function DragMatchInput({
                 }}
                 onClick={() => setSelectedRightId(isSelected ? null : right.id)}
                 className={cn(
-                  "inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-all",
+                  "inline-flex min-h-9 items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-all",
                   isUsed
                     ? "cursor-default border-border/50 bg-muted text-muted-foreground line-through opacity-50"
                     : isSelected
-                      ? "border-primary bg-primary text-white shadow-sm"
+                      ? "border-primary bg-primary text-primary-foreground shadow-sm"
                       : "cursor-grab border-border bg-card text-foreground hover:border-primary/50",
                 )}
               >
@@ -527,24 +537,24 @@ function DragOrderInput({
                 {item.text}
               </span>
               {!disabled && (
-                <div className="flex shrink-0 items-center gap-1">
+                <div className="flex shrink-0 items-center gap-1.5">
                   <button
                     type="button"
                     disabled={idx === 0}
                     onClick={() => moveItem(idx, idx - 1)}
                     aria-label="Di chuyển lên trên"
-                    className="flex h-7 w-7 items-center justify-center rounded-md border border-border bg-card text-muted-foreground hover:border-primary/40 hover:text-foreground disabled:opacity-40"
+                    className="flex h-9 w-9 items-center justify-center rounded-md border border-border bg-card text-muted-foreground hover:border-primary/40 hover:text-foreground disabled:opacity-40 sm:h-8 sm:w-8"
                   >
-                    <ArrowUp className="h-3.5 w-3.5" />
+                    <ArrowUp className="h-4 w-4 sm:h-3.5 sm:w-3.5" />
                   </button>
                   <button
                     type="button"
                     disabled={idx === currentIds.length - 1}
                     onClick={() => moveItem(idx, idx + 1)}
                     aria-label="Di chuyển xuống dưới"
-                    className="flex h-7 w-7 items-center justify-center rounded-md border border-border bg-card text-muted-foreground hover:border-primary/40 hover:text-foreground disabled:opacity-40"
+                    className="flex h-9 w-9 items-center justify-center rounded-md border border-border bg-card text-muted-foreground hover:border-primary/40 hover:text-foreground disabled:opacity-40 sm:h-8 sm:w-8"
                   >
-                    <ArrowDown className="h-3.5 w-3.5" />
+                    <ArrowDown className="h-4 w-4 sm:h-3.5 sm:w-3.5" />
                   </button>
                 </div>
               )}

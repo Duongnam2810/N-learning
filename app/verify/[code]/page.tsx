@@ -1,5 +1,4 @@
-import { BrandCredit } from "@/components/layout/footer";
-import { PublicNavbar } from "@/components/layout/public-navbar";
+import { AdaptiveNavbar, PublicFooter } from "@/components/layout/adaptive-navbar";
 import { Badge, Card, CardContent } from "@/components/ui";
 import { getCurrentProfile, getDefaultSchool } from "@/lib/supabase/auth";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -43,26 +42,34 @@ export default async function VerifyCertificatePage({
 
   return (
     <div className="flex min-h-screen flex-col bg-background">
-      <PublicNavbar schoolName={school?.name} profile={profile} />
-      <main className="mx-auto flex w-full max-w-2xl flex-1 items-center px-4 py-12">
-        <Card className={`w-full ${result.valid ? "border-success/50" : "border-destructive/40"}`}>
+      <AdaptiveNavbar schoolName={school?.name} profile={profile} />
+      <main className="mx-auto flex w-full max-w-2xl flex-1 items-center px-4 py-10 sm:px-6">
+        <Card
+          className={`w-full shadow-dropdown ${
+            result.valid ? "border-success/50" : "border-destructive/40"
+          }`}
+        >
           <CardContent className="space-y-5 py-8">
             <div className="text-center">
               <div
                 className={`mx-auto flex h-14 w-14 items-center justify-center rounded-2xl ${
                   result.valid
-                    ? "bg-success/15 text-success"
-                    : "bg-destructive/10 text-destructive"
+                    ? "bg-success/15 text-success-text"
+                    : "bg-destructive/12 text-destructive-text"
                 }`}
               >
-                {result.valid ? <Award className="h-7 w-7" /> : <XCircle className="h-7 w-7" />}
+                {result.valid ? (
+                  <Award className="h-7 w-7" aria-hidden="true" />
+                ) : (
+                  <XCircle className="h-7 w-7" aria-hidden="true" />
+                )}
               </div>
 
               <div className="mt-3">
                 {result.valid ? (
                   <Badge variant="success" className="gap-1.5 px-3 py-1">
-                    <ShieldCheck className="h-3.5 w-3.5" />
-                    CHỨNG CHỈ HỢP LỆ & ĐÃ XÁC THỰC
+                    <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                    CHỨNG CHỈ HỢP LỆ &amp; ĐÃ XÁC THỰC
                   </Badge>
                 ) : (
                   <Badge variant="destructive" className="gap-1.5 px-3 py-1">
@@ -74,31 +81,27 @@ export default async function VerifyCertificatePage({
 
             {result.valid ? (
               <div className="space-y-4">
-                <div className="rounded-xl border border-border bg-muted/30 p-5 text-center">
+                <div className="rounded-xl border border-border bg-muted/35 p-5 text-center">
                   <p className="text-xs uppercase tracking-wider text-muted-foreground">
                     Chứng nhận học sinh
                   </p>
-                  <h1 className="mt-1 text-2xl font-bold text-primary">
+                  <h1 className="mt-1 text-2xl font-extrabold text-primary">
                     {result.student_full_name}
                   </h1>
-                  <p className="mt-2 text-sm text-muted-foreground">
-                    Đã hoàn thành khóa học:
-                  </p>
-                  <p className="mt-0.5 text-lg font-bold text-foreground">
-                    {result.course_title}
-                  </p>
+                  <p className="mt-2 text-sm text-muted-foreground">Đã hoàn thành khóa học:</p>
+                  <p className="mt-0.5 text-lg font-bold text-foreground">{result.course_title}</p>
                 </div>
 
                 <div className="grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
                   <div className="rounded-lg border border-border bg-card p-3">
                     <p className="text-2xs text-muted-foreground">Mã xác thực QR</p>
-                    <p className="font-mono font-bold text-foreground">
+                    <p className="break-all font-mono font-bold text-foreground">
                       {result.verification_code}
                     </p>
                   </div>
                   <div className="rounded-lg border border-border bg-card p-3">
                     <p className="text-2xs text-muted-foreground">Ngày cấp</p>
-                    <p className="font-semibold text-foreground">
+                    <p className="font-semibold tabular-nums text-foreground">
                       {formatDate(result.issued_at)}
                     </p>
                   </div>
@@ -109,17 +112,21 @@ export default async function VerifyCertificatePage({
                   </div>
                   <div className="rounded-lg border border-border bg-card p-3">
                     <p className="text-2xs text-muted-foreground">Thành tích đạt được</p>
-                    <p className="flex items-center gap-1 font-semibold text-success">
-                      <CheckCircle2 className="h-4 w-4" />
-                      {result.completion_percent}% bài học · {result.final_test_score}% Test cuối khóa
+                    <p className="flex items-start gap-1.5 font-semibold tabular-nums text-success-text">
+                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                      <span>
+                        {result.completion_percent}% bài học · {result.final_test_score}% Test cuối
+                        khóa
+                      </span>
                     </p>
                   </div>
                 </div>
               </div>
             ) : (
               <div className="space-y-2 text-center">
-                <h1 className="text-xl font-bold">
-                  Mã chứng chỉ &ldquo;{decodedCode}&rdquo; không tồn tại
+                <h1 className="break-words text-xl font-bold text-foreground">
+                  Mã chứng chỉ &ldquo;<span className="break-all">{decodedCode}</span>&rdquo; không
+                  tồn tại
                 </h1>
                 <p className="text-sm text-muted-foreground">
                   Vui lòng kiểm tra lại đường dẫn mã QR hoặc liên hệ giáo viên Tin học của nhà
@@ -131,7 +138,7 @@ export default async function VerifyCertificatePage({
             <div className="pt-2 text-center">
               <Link
                 href="/courses"
-                className="inline-flex h-10 items-center rounded-lg gradient-primary px-5 text-sm font-semibold text-white hover:opacity-95"
+                className="inline-flex h-11 items-center rounded-lg gradient-primary px-5 text-sm font-semibold text-white shadow-xs transition-opacity hover:opacity-95"
               >
                 Khám phá các khóa học trên N-learning
               </Link>
@@ -139,12 +146,10 @@ export default async function VerifyCertificatePage({
           </CardContent>
         </Card>
       </main>
-      <footer className="border-t border-border/80 bg-card py-5">
-        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 px-4 text-xs text-muted-foreground sm:flex-row">
-          <span>N-learning — Cổng xác thực Chứng chỉ công khai</span>
-          <BrandCredit />
-        </div>
-      </footer>
+      <PublicFooter
+        caption="N-learning — Cổng xác thực Chứng chỉ công khai"
+        hasMobileBottomNav={Boolean(profile)}
+      />
     </div>
   );
 }

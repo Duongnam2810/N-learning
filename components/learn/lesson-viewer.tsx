@@ -35,12 +35,14 @@ import {
   Lightbulb,
   ListTree,
   Maximize2,
+  PanelLeftClose,
+  PanelLeftOpen,
   Sparkles,
   Video,
   X,
 } from "lucide-react";
 import Link from "next/link";
-import { useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
 
 export interface PreparedLessonBlock extends LessonBlock {
@@ -88,7 +90,33 @@ export function LessonViewer({
   const [completedSet, setCompletedSet] = useState<Set<string>>(() => new Set(completedLessonIds));
   const [bookmarked, setBookmarked] = useState(initialBookmarked);
   const [mobileTocOpen, setMobileTocOpen] = useState(false);
+  const [focusMode, setFocusMode] = useState(false);
+  const [readProgress, setReadProgress] = useState(0);
   const [isPending, startTransition] = useTransition();
+
+  useEffect(() => {
+    function updateProgress() {
+      const scrollTop = window.scrollY;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      if (docHeight <= 0) {
+        setReadProgress(100);
+        return;
+      }
+      setReadProgress(Math.min(100, Math.max(0, Math.round((scrollTop / docHeight) * 100))));
+    }
+    function handleEsc(e: KeyboardEvent) {
+      if (e.key === "Escape") setMobileTocOpen(false);
+    }
+    updateProgress();
+    window.addEventListener("scroll", updateProgress, { passive: true });
+    window.addEventListener("resize", updateProgress);
+    document.addEventListener("keydown", handleEsc);
+    return () => {
+      window.removeEventListener("scroll", updateProgress);
+      window.removeEventListener("resize", updateProgress);
+      document.removeEventListener("keydown", handleEsc);
+    };
+  }, []);
 
   const orderedLessons = modules.flatMap((m) => lessons.filter((l) => l.module_id === m.id));
   const currentIdx = orderedLessons.findIndex((l) => l.id === currentLesson.id);
@@ -215,104 +243,145 @@ export function LessonViewer({
   );
 
   return (
-    <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-      {/* Mobile TOC button */}
-      <div className="flex items-center justify-between gap-2 lg:hidden">
-        <Button
-          type="button"
-          size="sm"
-          variant="outline"
-          onClick={() => setMobileTocOpen(true)}
-        >
-          <ListTree className="h-4 w-4" />
-          Mục lục khóa ({completedSet.size}/{orderedLessons.length})
-        </Button>
-        {hasPublishedFinalTest && (
-          <Link
-            href={`/learn/${course.slug}/test`}
-            className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-primary/30 bg-primary/5 px-3 text-xs font-semibold text-primary"
-          >
-            <ClipboardCheck className="h-3.5 w-3.5" />
-            Test cuối khóa
-          </Link>
-        )}
+    <>
+      {/* Subtle sticky reading progress bar directly under navbar */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-x-0 top-16 z-20 h-0.5 bg-transparent"
+      >
+        <div
+          className="h-full bg-primary transition-[width] duration-100 ease-out"
+          style={{ width: `${readProgress}%` }}
+        />
       </div>
 
-      {mobileTocOpen && (
-        <div className="fixed inset-0 z-50 flex lg:hidden">
-          <div
-            className="fixed inset-0 bg-black/40"
-            onClick={() => setMobileTocOpen(false)}
-            aria-hidden="true"
-          />
-          <div className="relative z-10 flex w-80 max-w-[85vw] flex-col overflow-y-auto bg-card p-4 shadow-modal">
-            <div className="mb-3 flex items-center justify-between">
-              <span className="text-sm font-bold">Mục lục khóa học</span>
-              <button
-                type="button"
-                aria-label="Đóng mục lục"
-                onClick={() => setMobileTocOpen(false)}
-                className="rounded-md p-1 text-muted-foreground hover:text-foreground"
-              >
-                <X className="h-4 w-4" />
-              </button>
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        {/* Sticky Mobile TOC bar */}
+        <div className="sticky top-16 z-20 -mx-4 flex items-center justify-between gap-2 border-b border-border/80 bg-background/95 px-4 py-2.5 backdrop-blur sm:-mx-6 sm:px-6 lg:hidden">
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            onClick={() => setMobileTocOpen(true)}
+          >
+            <ListTree className="h-4 w-4" aria-hidden="true" />
+            <span className="tabular-nums">
+              Mục lục ({completedSet.size}/{orderedLessons.length})
+            </span>
+          </Button>
+          {hasPublishedFinalTest && (
+            <Link
+              href={`/learn/${course.slug}/test`}
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-primary/30 bg-primary/8 px-3 text-xs font-semibold text-primary"
+            >
+              <ClipboardCheck className="h-3.5 w-3.5" aria-hidden="true" />
+              Test cuối khóa
+            </Link>
+          )}
+        </div>
+
+        {mobileTocOpen && (
+          <div className="fixed inset-0 z-50 flex lg:hidden">
+            <div
+              className="fixed inset-0 bg-black/45 backdrop-blur-[1px]"
+              onClick={() => setMobileTocOpen(false)}
+              aria-hidden="true"
+            />
+            <div className="relative z-10 flex w-80 max-w-[88vw] flex-col overflow-y-auto bg-card p-4 shadow-modal animate-slide-in-left">
+              <div className="mb-3 flex items-center justify-between">
+                <span className="text-sm font-bold text-foreground">Mục lục khóa học</span>
+                <button
+                  type="button"
+                  aria-label="Đóng mục lục"
+                  onClick={() => setMobileTocOpen(false)}
+                  className="flex h-9 w-9 items-center justify-center rounded-lg text-muted-foreground hover:bg-accent hover:text-foreground"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+              {sidebarContent}
             </div>
-            {sidebarContent}
           </div>
-        </div>
-      )}
+        )}
 
-      {/* Desktop Left Sidebar */}
-      <aside className="hidden lg:col-span-3 lg:block">
-        <div className="sticky top-20 max-h-[calc(100vh-6rem)] overflow-y-auto rounded-xl border border-border bg-card p-4 shadow-card">
-          {sidebarContent}
-        </div>
-      </aside>
+        {/* Desktop Left Sidebar (collapsible in Focus Mode) */}
+        {!focusMode && (
+          <aside className="hidden lg:col-span-3 lg:block">
+            <div className="sticky top-20 max-h-[calc(100vh-6rem)] overflow-y-auto rounded-xl border border-border bg-card p-4 shadow-card">
+              {sidebarContent}
+            </div>
+          </aside>
+        )}
 
-      {/* Main Lesson Blocks Area */}
-      <article className="space-y-6 lg:col-span-9">
-        <Card>
-          <CardContent className="space-y-3 pt-6">
-            <div className="flex flex-wrap items-start justify-between gap-3">
-              <div className="space-y-1.5">
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <Badge variant="outline" className="text-2xs">
-                    {currentLesson.estimated_minutes} phút
-                  </Badge>
-                  {currentLesson.has_enrichment && (
-                    <Badge variant="warning" className="gap-1 text-2xs">
-                      <Sparkles className="h-3 w-3" />
-                      Có Mở rộng & Nâng cao
+        {/* Main Lesson Blocks Area */}
+        <article className={cn("space-y-6", focusMode ? "lg:col-span-12" : "lg:col-span-9")}>
+          <Card>
+            <CardContent className="space-y-3 pt-6">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div className="space-y-1.5">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <Badge variant="outline" className="text-2xs tabular-nums">
+                      {currentLesson.estimated_minutes} phút
                     </Badge>
-                  )}
-                  {isCompleted && (
-                    <Badge variant="success" className="gap-1 text-2xs">
-                      <CheckCircle2 className="h-3 w-3" />
-                      Đã hoàn thành
-                    </Badge>
+                    {currentLesson.has_enrichment && (
+                      <Badge variant="warning" className="gap-1 text-2xs">
+                        <Sparkles className="h-3 w-3" aria-hidden="true" />
+                        Có Mở rộng &amp; Nâng cao
+                      </Badge>
+                    )}
+                    {isCompleted && (
+                      <Badge variant="success" className="gap-1 text-2xs">
+                        <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
+                        Đã hoàn thành
+                      </Badge>
+                    )}
+                  </div>
+                  <h1 className="text-xl font-extrabold leading-snug tracking-tight text-foreground sm:text-2xl">
+                    {currentLesson.title}
+                  </h1>
+                  {currentLesson.summary && (
+                    <p className="max-w-3xl text-sm leading-relaxed text-muted-foreground">
+                      {currentLesson.summary}
+                    </p>
                   )}
                 </div>
-                <h1 className="text-xl font-bold tracking-tight sm:text-2xl">
-                  {currentLesson.title}
-                </h1>
-                {currentLesson.summary && (
-                  <p className="text-sm text-muted-foreground">{currentLesson.summary}</p>
-                )}
-              </div>
 
-              <Button
-                type="button"
-                size="sm"
-                variant={bookmarked ? "default" : "outline"}
-                onClick={handleBookmark}
-                disabled={isPending}
-              >
-                <BookMarked className="h-4 w-4" />
-                {bookmarked ? "Đã lưu" : "Lưu bài"}
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
+                <div className="flex items-center gap-2">
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={() => setFocusMode((v) => !v)}
+                    aria-pressed={focusMode}
+                    title={focusMode ? "Hiện lại mục lục khóa học" : "Thu gọn mục lục để tập trung"}
+                    className="hidden lg:inline-flex"
+                  >
+                    {focusMode ? (
+                      <>
+                        <PanelLeftOpen className="h-4 w-4" aria-hidden="true" />
+                        Hiện mục lục
+                      </>
+                    ) : (
+                      <>
+                        <PanelLeftClose className="h-4 w-4" aria-hidden="true" />
+                        Tập trung
+                      </>
+                    )}
+                  </Button>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant={bookmarked ? "default" : "outline"}
+                    onClick={handleBookmark}
+                    disabled={isPending}
+                  >
+                    <BookMarked className="h-4 w-4" aria-hidden="true" />
+                    {bookmarked ? "Đã lưu" : "Lưu bài"}
+                  </Button>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
 
         {/* Render ordered blocks */}
         <div className="space-y-5">
@@ -355,13 +424,13 @@ export function LessonViewer({
           <CardContent className="flex flex-col gap-4 pt-6 sm:flex-row sm:items-center sm:justify-between">
             <div>
               {isCompleted ? (
-                <p className="flex items-center gap-2 text-sm font-semibold text-success">
-                  <CheckCircle2 className="h-5 w-5" />
+                <p className="flex items-center gap-2 text-sm font-semibold text-success-text">
+                  <CheckCircle2 className="h-5 w-5 shrink-0" aria-hidden="true" />
                   Em đã hoàn thành bài học này!
                 </p>
               ) : (
                 <Button type="button" onClick={handleMarkComplete} isLoading={isPending}>
-                  <CheckCircle2 className="h-4 w-4" />
+                  <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
                   Đánh dấu hoàn thành bài học
                 </Button>
               )}
@@ -371,27 +440,29 @@ export function LessonViewer({
               {prevLesson && (
                 <Link
                   href={`/learn/${course.slug}/${prevLesson.slug}`}
-                  className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border bg-background px-3.5 text-xs font-medium text-foreground hover:bg-muted"
+                  title={prevLesson.title}
+                  className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-border bg-background px-3.5 text-xs font-semibold text-foreground transition-colors hover:bg-accent sm:h-9"
                 >
-                  <ArrowLeft className="h-3.5 w-3.5" />
-                  Bài trước
+                  <ArrowLeft className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <span className="max-w-[140px] truncate">Trước: {prevLesson.title}</span>
                 </Link>
               )}
               {nextLesson ? (
                 <Link
                   href={`/learn/${course.slug}/${nextLesson.slug}`}
-                  className="inline-flex h-9 items-center gap-1.5 rounded-lg gradient-primary px-4 text-xs font-semibold text-white hover:opacity-95"
+                  title={nextLesson.title}
+                  className="inline-flex h-10 items-center gap-1.5 rounded-lg gradient-primary px-4 text-xs font-semibold text-white transition-opacity hover:opacity-95 sm:h-9"
                 >
-                  Bài tiếp theo
-                  <ArrowRight className="h-3.5 w-3.5" />
+                  <span className="max-w-[160px] truncate">Tiếp: {nextLesson.title}</span>
+                  <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 </Link>
               ) : (
                 hasPublishedFinalTest && (
                   <Link
                     href={`/learn/${course.slug}/test`}
-                    className="inline-flex h-9 items-center gap-1.5 rounded-lg gradient-primary px-4 text-xs font-semibold text-white hover:opacity-95"
+                    className="inline-flex h-10 items-center gap-1.5 rounded-lg gradient-primary px-4 text-xs font-semibold text-white transition-opacity hover:opacity-95 sm:h-9"
                   >
-                    <ClipboardCheck className="h-3.5 w-3.5" />
+                    <ClipboardCheck className="h-3.5 w-3.5" aria-hidden="true" />
                     Làm Bài Test cuối khóa
                   </Link>
                 )
@@ -408,7 +479,8 @@ export function LessonViewer({
           comments={comments}
         />
       </article>
-    </div>
+      </div>
+    </>
   );
 }
 
@@ -443,9 +515,11 @@ function LessonBlockCard({
       return (
         <Card>
           <CardContent className="space-y-3 pt-6">
-            {block.title && <h2 className="text-lg font-semibold text-foreground">{block.title}</h2>}
+            {block.title && (
+              <h2 className="text-lg font-bold tracking-tight text-foreground">{block.title}</h2>
+            )}
             <div
-              className="prose prose-sm max-w-none text-foreground sm:prose-base dark:prose-invert"
+              className="prose prose-base max-w-3xl text-foreground"
               dangerouslySetInnerHTML={{ __html: block.rendered_html || "" }}
             />
           </CardContent>
@@ -487,7 +561,7 @@ function LessonBlockCard({
             <h2 className="text-base font-bold text-foreground">{heading}</h2>
           </div>
           <div
-            className="prose prose-sm max-w-none text-foreground dark:prose-invert"
+            className="prose prose-sm max-w-3xl text-foreground"
             dangerouslySetInnerHTML={{ __html: block.rendered_html || "" }}
           />
         </div>

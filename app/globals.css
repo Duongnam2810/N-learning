@@ -4,8 +4,8 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme inline {
-  --color-primary: #6366f1;
-  --color-primary-foreground: #ffffff;
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
   --color-primary-50: #eef2ff;
   --color-primary-100: #e0e7ff;
   --color-primary-200: #c7d2fe;
@@ -26,10 +26,24 @@
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
+  --color-destructive-text: var(--destructive-text);
   --color-success: var(--success);
+  --color-success-text: var(--success-text);
   --color-brand: var(--brand);
   --color-warning: var(--warning);
+  --color-warning-text: var(--warning-text);
   --color-info: var(--info);
+  --color-info-text: var(--info-text);
+
+  /* 4 Course Pillar Semantic Tokens */
+  --color-pillar-sgk: var(--pillar-sgk);
+  --color-pillar-sgk-text: var(--pillar-sgk-text);
+  --color-pillar-python: var(--pillar-python);
+  --color-pillar-python-text: var(--pillar-python-text);
+  --color-pillar-ai: var(--pillar-ai);
+  --color-pillar-ai-text: var(--pillar-ai-text);
+  --color-pillar-office: var(--pillar-office);
+  --color-pillar-office-text: var(--pillar-office-text);
 
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
@@ -50,86 +64,125 @@
   --radius-xl: 0.75rem;
 
   /* Elevation scale: resting surfaces, floating menus/hover, dialogs */
-  --shadow-card: 0 1px 3px 0 rgb(0 0 0 / 0.05), 0 1px 2px -1px rgb(0 0 0 / 0.05);
-  --shadow-dropdown: 0 8px 24px -6px rgb(0 0 0 / 0.14), 0 2px 6px -2px rgb(0 0 0 / 0.06);
-  --shadow-modal: 0 24px 48px -12px rgb(0 0 0 / 0.25);
+  --shadow-card: 0 1px 3px 0 rgb(15 23 42 / 0.05), 0 1px 2px -1px rgb(15 23 42 / 0.05);
+  --shadow-dropdown: 0 10px 26px -6px rgb(15 23 42 / 0.14), 0 2px 6px -2px rgb(15 23 42 / 0.06);
+  --shadow-modal: 0 24px 48px -12px rgb(15 23 42 / 0.28);
 
-  --animate-fade-in: fade-in 0.4s ease-out;
-  --animate-fade-in-up: fade-in-up 0.4s ease-out;
-  --animate-fade-in-down: fade-in-down 0.3s ease-out;
-  --animate-slide-in-left: slide-in-left 0.3s ease-out;
-  --animate-progress: progress-fill 1.2s ease-out;
+  --animate-fade-in: fade-in 0.35s ease-out;
+  --animate-fade-in-up: fade-in-up 0.35s ease-out;
+  --animate-fade-in-down: fade-in-down 0.25s ease-out;
+  --animate-slide-in-left: slide-in-left 0.25s ease-out;
+  --animate-progress: progress-fill 1s ease-out;
   --animate-shimmer: shimmer 2s linear infinite;
   --animate-gradient: gradient-shift 3s ease infinite;
-  --animate-count-up: count-up 0.8s ease-out;
+  --animate-count-up: count-up 0.6s ease-out;
 }
 
 :root {
-  --background: #f9fafb;
-  --foreground: #111827;
-  --muted: #f3f4f6;
-  --muted-foreground: #6b7280;
-  --card: #ffffff;
-  --card-foreground: #111827;
-  --border: #e5e7eb;
-  --input: #e5e7eb;
-  --ring: #6366f1;
-  --accent: #f3f4f6;
-  --accent-foreground: #111827;
-  --destructive: #ef4444;
-  --success: #10b981;
-  --brand: #c2410c;
-  --warning: #f59e0b;
-  --info: #3b82f6;
+  /* Academic Indigo — 6.29:1 WCAG AA contrast on white */
+  --primary: #4f46e5;
+  --primary-foreground: #ffffff;
 
-  /* Chart palette (500 shades read well on white) */
-  --chart-1: #6366f1;
-  --chart-2: #8b5cf6;
-  --chart-3: #10b981;
-  --chart-4: #f59e0b;
-  --chart-5: #ec4899;
-  --chart-6: #ef4444;
-  --chart-7: #3b82f6;
+  --background: #f8fafc;
+  --foreground: #0f172a;
+  --muted: #f1f5f9;
+  --muted-foreground: #475569;
+  --card: #ffffff;
+  --card-foreground: #0f172a;
+  --border: #e2e8f0;
+  --input: #cbd5e1;
+  --ring: #4f46e5;
+  --accent: #f1f5f9;
+  --accent-foreground: #0f172a;
+
+  /* High-contrast semantic fills & text (WCAG AA >= 4.5:1 on light & classroom projectors) */
+  --destructive: #dc2626;
+  --destructive-text: #b91c1c;
+  --success: #059669;
+  --success-text: #047857;
+  --brand: #c2410c;
+  --warning: #d97706;
+  --warning-text: #92400e;
+  --info: #0284c7;
+  --info-text: #0369a1;
+
+  /* 4 Pillar Semantic Accents (Light) */
+  --pillar-sgk: #4f46e5;
+  --pillar-sgk-text: #3730a3;
+  --pillar-python: #059669;
+  --pillar-python-text: #065f46;
+  --pillar-ai: #d97706;
+  --pillar-ai-text: #92400e;
+  --pillar-office: #0284c7;
+  --pillar-office-text: #075985;
+
+  /* Chart palette */
+  --chart-1: #4f46e5;
+  --chart-2: #7c3aed;
+  --chart-3: #059669;
+  --chart-4: #d97706;
+  --chart-5: #db2777;
+  --chart-6: #dc2626;
+  --chart-7: #0284c7;
   --chart-muted: #94a3b8;
 
   --sidebar: #ffffff;
-  --sidebar-foreground: #374151;
-  --sidebar-accent: #f3f4f6;
-  --sidebar-border: #e5e7eb;
+  --sidebar-foreground: #334155;
+  --sidebar-accent: #f1f5f9;
+  --sidebar-border: #e2e8f0;
 }
 
 .dark {
-  --background: #0f172a;
+  /* Lightened Indigo 400 — 5.37:1 on dark card #1e293b & 6.76:1 with #0f172a foreground */
+  --primary: #818cf8;
+  --primary-foreground: #0f172a;
+
+  --background: #0b1120;
   --foreground: #f1f5f9;
   --muted: #1e293b;
   --muted-foreground: #94a3b8;
-  --card: #1e293b;
+  --card: #151f32;
   --card-foreground: #f1f5f9;
-  --border: #334155;
+  --border: #283548;
   --input: #334155;
   --ring: #818cf8;
-  --accent: #1e293b;
-  --accent-foreground: #f1f5f9;
-  --destructive: #f87171;
-  --success: #34d399;
-  --brand: #e85002;
-  --warning: #fbbf24;
-  --info: #60a5fa;
+  /* Distinct from --card so secondary buttons, badges & hover states stay crisp */
+  --accent: #253349;
+  --accent-foreground: #f8fafc;
 
-  /* Lighter 400 shades keep contrast on the dark card background */
+  --destructive: #f87171;
+  --destructive-text: #fca5a5;
+  --success: #34d399;
+  --success-text: #6ee7b7;
+  --brand: #f97316;
+  --warning: #fbbf24;
+  --warning-text: #fde68a;
+  --info: #38bdf8;
+  --info-text: #7dd3fc;
+
+  /* 4 Pillar Semantic Accents (Dark) */
+  --pillar-sgk: #818cf8;
+  --pillar-sgk-text: #c7d2fe;
+  --pillar-python: #34d399;
+  --pillar-python-text: #6ee7b7;
+  --pillar-ai: #fbbf24;
+  --pillar-ai-text: #fde68a;
+  --pillar-office: #38bdf8;
+  --pillar-office-text: #7dd3fc;
+
   --chart-1: #818cf8;
   --chart-2: #a78bfa;
   --chart-3: #34d399;
   --chart-4: #fbbf24;
   --chart-5: #f472b6;
   --chart-6: #f87171;
-  --chart-7: #60a5fa;
+  --chart-7: #38bdf8;
   --chart-muted: #64748b;
 
-  --sidebar: #1e293b;
+  --sidebar: #11192b;
   --sidebar-foreground: #cbd5e1;
-  --sidebar-accent: #334155;
-  --sidebar-border: #334155;
+  --sidebar-accent: #1e293b;
+  --sidebar-border: #283548;
 }
 
 @keyframes fade-in {
@@ -144,7 +197,7 @@
 @keyframes fade-in-up {
   from {
     opacity: 0;
-    transform: translateY(12px);
+    transform: translateY(10px);
   }
   to {
     opacity: 1;
@@ -155,7 +208,7 @@
 @keyframes fade-in-down {
   from {
     opacity: 0;
-    transform: translateY(-8px);
+    transform: translateY(-6px);
   }
   to {
     opacity: 1;
@@ -166,7 +219,7 @@
 @keyframes slide-in-left {
   from {
     opacity: 0;
-    transform: translateX(-12px);
+    transform: translateX(-10px);
   }
   to {
     opacity: 1;
@@ -198,7 +251,7 @@
 @keyframes count-up {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(6px);
   }
   to {
     opacity: 1;
@@ -218,7 +271,12 @@
 
 input[type="checkbox"],
 input[type="radio"] {
-  accent-color: var(--color-primary);
+  accent-color: var(--primary);
+}
+
+button:not(:disabled),
+[role="button"]:not([aria-disabled="true"]) {
+  cursor: pointer;
 }
 
 /* Visible keyboard focus everywhere; components with their own ring opt out via outline-none */
@@ -241,12 +299,13 @@ input[type="radio"] {
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-sans), system-ui, sans-serif;
+  font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
+  text-rendering: optimizeLegibility;
 }
 
 ::-webkit-scrollbar {
-  width: 5px;
-  height: 5px;
+  width: 6px;
+  height: 6px;
 }
 
 ::-webkit-scrollbar-track {
@@ -255,40 +314,45 @@ body {
 
 ::-webkit-scrollbar-thumb {
   background: var(--border);
-  border-radius: 3px;
+  border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
   background: var(--muted-foreground);
 }
 
-/* Gradient backgrounds */
+/* Gradient & Surface Utilities */
 .gradient-primary {
-  background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+  background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%);
 }
 .gradient-success {
-  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  background: linear-gradient(135deg, #059669 0%, #10b981 100%);
 }
 .gradient-warning {
-  background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+  background: linear-gradient(135deg, #d97706 0%, #f59e0b 100%);
 }
 .gradient-danger {
-  background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+  background: linear-gradient(135deg, #dc2626 0%, #ef4444 100%);
 }
 .gradient-info {
-  background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+  background: linear-gradient(135deg, #0284c7 0%, #0ea5e9 100%);
 }
 .gradient-purple {
-  background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
+  background: linear-gradient(135deg, #6d28d9 0%, #7c3aed 100%);
 }
 .gradient-pink {
-  background: linear-gradient(135deg, #ec4899 0%, #db2777 100%);
+  background: linear-gradient(135deg, #db2777 0%, #ec4899 100%);
 }
 .gradient-ocean {
-  background: linear-gradient(135deg, #06b6d4 0%, #0891b2 100%);
+  background: linear-gradient(135deg, #0891b2 0%, #06b6d4 100%);
 }
 .gradient-sunset {
-  background: linear-gradient(135deg, #f97316 0%, #ef4444 100%);
+  background: linear-gradient(135deg, #ea580c 0%, #dc2626 100%);
+}
+
+.bg-edu-grid {
+  background-image: radial-gradient(color-mix(in srgb, var(--primary) 16%, transparent) 1px, transparent 1px);
+  background-size: 22px 22px;
 }
 
 /* Stagger children */
@@ -296,41 +360,213 @@ body {
   animation-delay: 0ms;
 }
 .stagger > *:nth-child(2) {
-  animation-delay: 60ms;
+  animation-delay: 50ms;
 }
 .stagger > *:nth-child(3) {
-  animation-delay: 120ms;
+  animation-delay: 100ms;
 }
 .stagger > *:nth-child(4) {
-  animation-delay: 180ms;
+  animation-delay: 150ms;
 }
 .stagger > *:nth-child(5) {
-  animation-delay: 240ms;
+  animation-delay: 200ms;
 }
 .stagger > *:nth-child(6) {
-  animation-delay: 300ms;
+  animation-delay: 250ms;
 }
 .stagger > *:nth-child(7) {
-  animation-delay: 360ms;
+  animation-delay: 300ms;
 }
 .stagger > *:nth-child(8) {
-  animation-delay: 420ms;
+  animation-delay: 350ms;
 }
 
-/* Shared table look; per-cell utilities (alignment, width) still win */
 @layer components {
+  /* Complete Prose Typography for Vietnamese Lessons, Announcements, Exercises & TipTap */
+  .prose {
+    color: var(--foreground);
+    font-size: 0.9375rem;
+    line-height: 1.75;
+    word-break: break-word;
+  }
+  .prose.prose-sm {
+    font-size: 0.875rem;
+    line-height: 1.7;
+  }
+  .prose.prose-base {
+    font-size: 0.96875rem;
+    line-height: 1.78;
+  }
+  .prose > :first-child {
+    margin-top: 0;
+  }
+  .prose > :last-child {
+    margin-bottom: 0;
+  }
+  .prose p {
+    margin-top: 0.75em;
+    margin-bottom: 0.75em;
+  }
+  .prose h1,
+  .prose h2,
+  .prose h3,
+  .prose h4 {
+    color: var(--foreground);
+    font-weight: 700;
+    line-height: 1.35;
+    letter-spacing: -0.015em;
+    margin-top: 1.4em;
+    margin-bottom: 0.55em;
+  }
+  .prose h1 {
+    font-size: 1.5em;
+  }
+  .prose h2 {
+    font-size: 1.25em;
+    padding-bottom: 0.25em;
+    border-bottom: 1px solid var(--border);
+  }
+  .prose h3 {
+    font-size: 1.1em;
+  }
+  .prose h4 {
+    font-size: 1em;
+  }
+  .prose strong,
+  .prose b {
+    color: var(--foreground);
+    font-weight: 600;
+  }
+  .prose a {
+    color: var(--primary);
+    font-weight: 500;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .prose a:hover {
+    opacity: 0.85;
+  }
+  .prose ul {
+    list-style-type: disc;
+    padding-left: 1.45em;
+    margin-top: 0.65em;
+    margin-bottom: 0.65em;
+  }
+  .prose ol {
+    list-style-type: decimal;
+    padding-left: 1.5em;
+    margin-top: 0.65em;
+    margin-bottom: 0.65em;
+  }
+  .prose li {
+    margin-top: 0.3em;
+    margin-bottom: 0.3em;
+    padding-left: 0.15em;
+  }
+  .prose li::marker {
+    color: var(--primary);
+    font-weight: 600;
+  }
+  .prose blockquote {
+    border-left: 3px solid var(--primary);
+    background: color-mix(in srgb, var(--primary) 6%, transparent);
+    border-radius: 0 0.5rem 0.5rem 0;
+    padding: 0.65em 1em;
+    margin: 1em 0;
+    font-style: italic;
+    color: var(--foreground);
+  }
+  .prose code:not(pre code) {
+    font-family: var(--font-mono), ui-monospace, monospace;
+    font-size: 0.85em;
+    background: var(--muted);
+    color: var(--foreground);
+    border: 1px solid var(--border);
+    border-radius: 0.375rem;
+    padding: 0.12em 0.4em;
+    font-weight: 500;
+  }
+  .prose pre {
+    font-family: var(--font-mono), ui-monospace, monospace;
+    font-size: 0.84em;
+    line-height: 1.6;
+    background: #0f172a;
+    color: #e2e8f0;
+    border: 1px solid var(--border);
+    border-radius: 0.625rem;
+    padding: 0.85rem 1rem;
+    margin: 1em 0;
+    overflow-x: auto;
+  }
+  .prose pre code {
+    background: transparent;
+    border: 0;
+    padding: 0;
+    color: inherit;
+    font-size: inherit;
+  }
+  .prose hr {
+    border: 0;
+    border-top: 1px solid var(--border);
+    margin: 1.25em 0;
+  }
+  .prose img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 0.75rem;
+    border: 1px solid var(--border);
+    margin: 1em 0;
+  }
+  .prose table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1em 0;
+    font-size: 0.875em;
+    display: block;
+    overflow-x: auto;
+  }
+  .prose th,
+  .prose td {
+    border: 1px solid var(--border);
+    padding: 0.5rem 0.75rem;
+    text-align: left;
+  }
+  .prose th {
+    background: var(--muted);
+    font-weight: 600;
+  }
+
+  /* Shared Data Table — crisp spacing, alignment, dividers & hover across Student & Admin */
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+  }
   .data-table thead th {
+    background: color-mix(in srgb, var(--muted) 65%, transparent);
+    color: var(--muted-foreground);
     font-size: var(--text-2xs);
     line-height: var(--text-2xs--line-height);
     font-weight: 600;
     letter-spacing: 0.04em;
     text-transform: uppercase;
     white-space: nowrap;
+    text-align: left;
+    padding: 0.6875rem 0.875rem;
+    border-bottom: 1px solid var(--border);
   }
   .data-table tbody tr {
+    border-bottom: 1px solid color-mix(in srgb, var(--border) 75%, transparent);
     transition: background-color 150ms ease;
+  }
+  .data-table tbody tr:hover {
+    background: color-mix(in srgb, var(--muted) 45%, transparent);
   }
   .data-table tbody tr:last-child {
     border-bottom-width: 0;
+  }
+  .data-table tbody td {
+    padding: 0.75rem 0.875rem;
+    vertical-align: middle;
   }
 }

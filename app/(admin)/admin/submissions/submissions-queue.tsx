@@ -60,7 +60,7 @@ export function SubmissionsQueue({
     });
   }, [rows, statusFilter, classFilter]);
 
-  const active = rows.find((r) => r.id === activeId) || null;
+  const active = filtered.find((r) => r.id === activeId) || filtered[0] || null;
 
   const [score, setScore] = useState(
     active?.teacher_score !== null && active?.teacher_score !== undefined
@@ -115,7 +115,7 @@ export function SubmissionsQueue({
           label="Trạng thái"
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
-          className="w-44"
+          containerClassName="w-full sm:w-48"
           options={[
             { value: "all", label: `Tất cả (${rows.length})` },
             { value: "submitted", label: "Chờ chấm" },
@@ -127,7 +127,7 @@ export function SubmissionsQueue({
           label="Lớp học"
           value={classFilter}
           onChange={(e) => setClassFilter(e.target.value)}
-          className="w-44"
+          containerClassName="w-full sm:w-48"
         >
           <option value="all">Tất cả lớp</option>
           {classes.map((c) => (
@@ -177,11 +177,11 @@ export function SubmissionsQueue({
                 <p className="mt-1 truncate text-xs font-medium text-primary">
                   {row.assignment_title}
                 </p>
-                <div className="mt-1.5 flex items-center justify-between text-2xs text-muted-foreground">
-                  <span>
+                <div className="mt-1.5 flex items-center justify-between gap-2 text-2xs text-muted-foreground">
+                  <span className="min-w-0 truncate">
                     v{row.version_number} · {row.file_name}
                   </span>
-                  <span>{formatDate(row.created_at, true)}</span>
+                  <span className="shrink-0 tabular-nums">{formatDate(row.created_at, true)}</span>
                 </div>
               </button>
             ))}

@@ -111,11 +111,17 @@ export const ROLE_LABELS = {
 } as const;
 
 export const studentNavItems = [
-  { title: "Trang học tập", href: "/dashboard", icon: LayoutDashboard },
+  { title: "Học tập", href: "/dashboard", icon: LayoutDashboard },
   { title: "Khóa học", href: "/courses", icon: Compass },
-  { title: "Python Sandbox", href: "/sandbox/python", icon: Code2 },
+  { title: "Python", href: "/sandbox/python", icon: Code2 },
   { title: "Xếp hạng", href: "/leaderboard", icon: Trophy },
-  { title: "Sản phẩm hay", href: "/showcase", icon: Sparkles },
-  { title: "Thông báo", href: "/notifications", icon: Bell },
+  { title: "Sản phẩm", href: "/showcase", icon: Sparkles },
+];
+
+export const studentMobileNavItems = [
+  { title: "Học tập", href: "/dashboard", icon: LayoutDashboard },
+  { title: "Khóa học", href: "/courses", icon: Compass },
+  { title: "Python", href: "/sandbox/python", icon: Code2 },
+  { title: "Xếp hạng", href: "/leaderboard", icon: Trophy },
   { title: "Hồ sơ", href: "/profile", icon: GraduationCap },
 ];

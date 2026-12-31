@@ -369,9 +369,11 @@ export function FinalTestRunner({
               </div>
             </div>
             {lessonsEligible && testEligible && (
-              <div className="rounded-lg border border-success/40 bg-success/10 p-3 text-xs font-medium text-success">
-                Tuyệt vời! Em đã đủ 100% điều kiện nhận Chứng chỉ điện tử (xuất PDF & QR sẽ mở ở
-                Giai đoạn 3).
+              <div className="rounded-lg border border-success/40 bg-success/12 p-3 text-xs font-medium text-success-text">
+                Tuyệt vời! Em đã đủ 100% điều kiện nhận Chứng chỉ điện tử.{" "}
+                <Link href="/profile" className="font-bold underline">
+                  Xem &amp; tải Chứng chỉ PDF/QR trong Hồ sơ cá nhân →
+                </Link>
               </div>
             )}
           </CardContent>

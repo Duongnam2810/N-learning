@@ -1,6 +1,5 @@
 import { CourseCatalog } from "@/components/courses/course-catalog";
-import { BrandCredit } from "@/components/layout/footer";
-import { PublicNavbar } from "@/components/layout/public-navbar";
+import { AdaptiveNavbar, PublicFooter } from "@/components/layout/adaptive-navbar";
 import { getCurrentProfile, getDefaultSchool } from "@/lib/supabase/auth";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import type { Course, CourseCategory } from "@/types/database";
@@ -51,8 +50,8 @@ export default async function CoursesPage({
 
   return (
     <div className="flex min-h-screen flex-col bg-background">
-      <PublicNavbar schoolName={school?.name} profile={profile} />
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">
+      <AdaptiveNavbar schoolName={school?.name} profile={profile} />
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 sm:py-8">
         <CourseCatalog
           categories={(categories as CourseCategory[] | null) ?? []}
           courses={(courses as Course[] | null) ?? []}
@@ -65,12 +64,10 @@ export default async function CoursesPage({
           initialQuery={sp.q || ""}
         />
       </main>
-      <footer className="border-t border-border/80 bg-card py-5">
-        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 px-4 text-xs text-muted-foreground sm:flex-row">
-          <span>N-learning — Kho học liệu tự học Tin học THCS</span>
-          <BrandCredit />
-        </div>
-      </footer>
+      <PublicFooter
+        caption="N-learning — Kho học liệu tự học Tin học THCS"
+        hasMobileBottomNav={Boolean(profile)}
+      />
     </div>
   );
 }

@@ -26,7 +26,10 @@ export function Breadcrumb() {
   });
 
   return (
-    <nav aria-label="Breadcrumb" className="flex items-center gap-1 text-sm text-muted-foreground">
+    <nav
+      aria-label="Breadcrumb"
+      className="flex flex-wrap items-center gap-1 text-sm text-muted-foreground"
+    >
       <Link
         href="/admin"
         aria-label="Trang quản trị"

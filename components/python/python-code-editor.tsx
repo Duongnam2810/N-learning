@@ -151,7 +151,7 @@ export function PythonCodeEditor({
         <div
           ref={gutterRef}
           aria-hidden="true"
-          className="w-10 shrink-0 select-none overflow-hidden border-r border-border/70 bg-muted/25 py-3 pr-2 text-right font-mono text-xs leading-6 text-muted-foreground"
+          className="w-10 shrink-0 select-none overflow-hidden border-r border-border/70 bg-muted/25 py-3 pr-2 text-right font-mono text-sm leading-6 tabular-nums text-muted-foreground sm:text-[13px]"
         >
           {Array.from({ length: lineCount }, (_, i) => (
             <div key={i + 1}>{i + 1}</div>
@@ -162,6 +162,7 @@ export function PythonCodeEditor({
           aria-label={label}
           value={value}
           readOnly={readOnly}
+          wrap="off"
           spellCheck={false}
           autoCapitalize="off"
           autoCorrect="off"
@@ -170,7 +171,7 @@ export function PythonCodeEditor({
           onChange={(e) => onChange(e.target.value)}
           style={{ minHeight }}
           className={cn(
-            "w-full flex-1 resize-y bg-transparent p-3 font-mono text-xs leading-6 text-foreground focus:outline-none sm:text-[13px]",
+            "w-full flex-1 resize-y overflow-x-auto whitespace-pre bg-transparent p-3 font-mono text-sm leading-6 text-foreground focus:outline-none sm:text-[13px]",
             readOnly && "opacity-80",
           )}
         />
@@ -178,14 +179,16 @@ export function PythonCodeEditor({
 
       {/* Mobile & Quick Symbol Toolbar */}
       {!readOnly && (
-        <div className="flex items-center gap-1 overflow-x-auto border-t border-border bg-muted/30 px-2.5 py-1.5">
-          <span className="mr-1 shrink-0 text-2xs text-muted-foreground">Phím nhanh:</span>
+        <div className="flex items-center gap-1.5 overflow-x-auto border-t border-border bg-muted/30 px-2.5 py-2">
+          <span className="mr-1 shrink-0 text-2xs font-medium text-muted-foreground">
+            Phím nhanh:
+          </span>
           {QUICK_SYMBOLS.map((sym) => (
             <button
               key={sym.label}
               type="button"
               onClick={() => insertAtCursor(sym.insert, sym.cursorOffset)}
-              className="shrink-0 rounded-md border border-border bg-card px-2 py-1 font-mono text-2xs font-semibold text-foreground transition-colors hover:border-primary/40 hover:bg-primary/5"
+              className="min-h-8 min-w-8 shrink-0 rounded-md border border-border bg-card px-2.5 py-1 font-mono text-xs font-semibold text-foreground transition-colors hover:border-primary/40 hover:bg-primary/10"
             >
               {sym.label}
             </button>
