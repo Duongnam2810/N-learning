@@ -791,12 +791,12 @@ export function CourseBuilder({
                         {blockType === "quick_exercise" && (
                           <div className="space-y-3">
                             <Select
-                              label="Chọn câu hỏi từ Ngân hàng câu hỏi"
+                              label="Chọn câu hỏi từ Ngân hàng câu hỏi (gồm cả Python tự chấm)"
                               value={blockQuestionId}
                               onChange={(e) => setBlockQuestionId(e.target.value)}
                               options={[
                                 { value: "", label: "-- Chọn câu hỏi --" },
-                                ...nonPythonQuestions.map((q) => ({
+                                ...questionBank.map((q) => ({
                                   value: q.id,
                                   label: `[${QUESTION_TYPE_LABELS[q.question_type]}] ${stripHtml(q.prompt_html).slice(0, 75)}`,
                                 })),

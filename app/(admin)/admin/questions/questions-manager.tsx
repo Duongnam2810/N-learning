@@ -2,6 +2,8 @@
 
 import { RichTextEditor } from "@/components/editor/rich-text-editor";
 import { Badge, Button, Card, CardContent, Checkbox, Input, Select, Textarea } from "@/components/ui";
+import { normalizePythonOutput, sha256Hex } from "@/lib/python/normalize";
+import { pyodideRunner } from "@/lib/python/runner";
 import {
   DIFFICULTY_LABELS,
   PILLAR_LABELS,
@@ -9,11 +11,13 @@ import {
   type ChoiceItem,
   type CoursePillar,
   type PairItem,
+  type PythonCheckerMode,
+  type PythonVisibleTest,
   type Question,
   type QuestionDifficulty,
   type QuestionType,
 } from "@/types/database";
-import { Archive, Edit3, Plus, Save, Search, Trash2 } from "lucide-react";
+import { Archive, CheckCircle2, Edit3, Play, Plus, Save, Search, Trash2, XCircle } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useMemo, useState, useTransition } from "react";
 import { toast } from "sonner";
@@ -31,6 +35,7 @@ const ACTIVE_TYPES: QuestionType[] = [
   "drag_match",
   "drag_order",
   "fill_blank",
+  "python_practice",
 ];
 
 export function QuestionsManager({ questions }: { questions: Question[] }) {
@@ -85,6 +90,21 @@ export function QuestionsManager({ questions }: { questions: Question[] }) {
   const [fillWordBank, setFillWordBank] = useState("=SUM(A1:A5), =AVERAGE(A1:A5), =MAX(A1:A5)");
   const [fillBlanksSpec, setFillBlanksSpec] = useState("b1: =SUM(A1:A5)\nb2: =AVERAGE(A1:A5)");
 
+  // Python practice fields
+  const [pyStarter, setPyStarter] = useState("n = int(input())\n# Viết code của em ở đây\n");
+  const [pyReference, setPyReference] = useState("n = int(input())\nprint(n * (n + 1) // 2)\n");
+  const [pyTimeLimit, setPyTimeLimit] = useState("3000");
+  const [pyChecker, setPyChecker] = useState<PythonCheckerMode>("trimmed_lines");
+  const [pyAllowSol, setPyAllowSol] = useState(true);
+  const [pyVisibleTests, setPyVisibleTests] = useState<PythonVisibleTest[]>([
+    { id: "vt1", stdin: "5\n", expected_output: "15", note: "Ví dụ mẫu 1" },
+  ]);
+  const [pyHiddenTests, setPyHiddenTests] = useState<
+    Array<{ id: string; stdin: string; expected_output: string }>
+  >([{ id: "ht1", stdin: "100\n", expected_output: "5050" }]);
+  const [pyVerifying, setPyVerifying] = useState(false);
+  const [pyVerifyMsg, setPyVerifyMsg] = useState<{ ok: boolean; text: string } | null>(null);
+
   function openCreate() {
     setEditing(null);
     setPillar("sgk_kntt");
@@ -121,6 +141,14 @@ export function QuestionsManager({ questions }: { questions: Question[] }) {
     setFillTemplate("Công thức tính tổng là {{b1}} và trung bình là {{b2}}.");
     setFillWordBank("=SUM(A1:A5), =AVERAGE(A1:A5), =MAX(A1:A5)");
     setFillBlanksSpec("b1: =SUM(A1:A5)\nb2: =AVERAGE(A1:A5)");
+    setPyStarter("n = int(input())\n# Viết code của em ở đây\n");
+    setPyReference("n = int(input())\nprint(n * (n + 1) // 2)\n");
+    setPyTimeLimit("3000");
+    setPyChecker("trimmed_lines");
+    setPyAllowSol(true);
+    setPyVisibleTests([{ id: "vt1", stdin: "5\n", expected_output: "15", note: "Ví dụ mẫu 1" }]);
+    setPyHiddenTests([{ id: "ht1", stdin: "100\n", expected_output: "5050" }]);
+    setPyVerifyMsg(null);
     setFormOpen(true);
   }
 
@@ -172,6 +200,21 @@ export function QuestionsManager({ questions }: { questions: Question[] }) {
           .map(([k, vals]) => `${k}: ${vals.join(" | ")}`)
           .join("\n"),
       );
+    } else if (q.question_type === "python_practice") {
+      setPyStarter(String(opt.starter_code || ""));
+      setPyReference(String(key.reference_solution || ""));
+      setPyTimeLimit(String(opt.time_limit_ms ?? 3000));
+      setPyChecker((opt.checker_mode as PythonCheckerMode) || "trimmed_lines");
+      setPyAllowSol(Boolean(opt.allow_solution_after_pass ?? true));
+      setPyVisibleTests(
+        Array.isArray(opt.visible_tests) ? (opt.visible_tests as PythonVisibleTest[]) : [],
+      );
+      setPyHiddenTests(
+        Array.isArray(key.hidden_tests)
+          ? (key.hidden_tests as Array<{ id: string; stdin: string; expected_output: string }>)
+          : [],
+      );
+      setPyVerifyMsg(null);
     }
     setFormOpen(true);
   }
@@ -242,6 +285,35 @@ export function QuestionsManager({ questions }: { questions: Question[] }) {
         case_sensitive: caseSensitive,
       };
       answer_key_json = { blanks };
+    } else if (questionType === "python_practice") {
+      const validVisible = pyVisibleTests
+        .filter((t) => t.expected_output.trim() !== "")
+        .map((t, idx) => ({
+          id: t.id || `vt${idx + 1}`,
+          stdin: t.stdin || "",
+          expected_output: t.expected_output,
+          note: t.note || undefined,
+        }));
+      const validHidden = pyHiddenTests
+        .filter((t) => t.expected_output.trim() !== "")
+        .map((t, idx) => ({
+          id: t.id || `ht${idx + 1}`,
+          stdin: t.stdin || "",
+          expected_output: t.expected_output,
+        }));
+
+      options_json = {
+        mode: "standard",
+        starter_code: pyStarter,
+        time_limit_ms: Number(pyTimeLimit) || 3000,
+        checker_mode: pyChecker,
+        allow_solution_after_pass: pyAllowSol,
+        visible_tests: validVisible,
+      };
+      answer_key_json = {
+        reference_solution: pyReference,
+        hidden_tests: validHidden,
+      };
     }
 
     const tags = tagsStr
@@ -270,6 +342,47 @@ export function QuestionsManager({ questions }: { questions: Question[] }) {
       setFormOpen(false);
       router.refresh();
     });
+  }
+
+  async function handleVerifyPythonReference() {
+    if (!pyReference.trim()) {
+      toast.error("Vui lòng nhập lời giải mẫu trước khi chạy thử");
+      return;
+    }
+    setPyVerifying(true);
+    setPyVerifyMsg(null);
+    try {
+      const validVisible = pyVisibleTests.filter((t) => t.expected_output.trim() !== "");
+      const validHidden = pyHiddenTests.filter((t) => t.expected_output.trim() !== "");
+      const hashedHidden = await Promise.all(
+        validHidden.map(async (h, idx) => ({
+          id: h.id || `ht${idx + 1}`,
+          stdin: h.stdin || "",
+          expected_sha256: await sha256Hex(normalizePythonOutput(h.expected_output, pyChecker)),
+          checker_mode: pyChecker,
+        })),
+      );
+      const suite = await pyodideRunner.runTestSuite(pyReference, validVisible, hashedHidden, {
+        timeLimitMs: Number(pyTimeLimit) || 3000,
+        checkerMode: pyChecker,
+      });
+      if (suite.isAllPassed) {
+        setPyVerifyMsg({
+          ok: true,
+          text: `Lời giải mẫu PASS 100% (${suite.passedTests}/${suite.totalTests} test, ${suite.totalDurationMs}ms)! Sẵn sàng lưu.`,
+        });
+        toast.success("Lời giải mẫu đã vượt qua 100% bộ test!");
+      } else {
+        const failed = suite.results.find((r) => !r.passed);
+        setPyVerifyMsg({
+          ok: false,
+          text: `Mới đạt ${suite.passedTests}/${suite.totalTests} test. Test lỗi đầu tiên: #${failed?.index ?? "?"} ${failed?.stderr ? `(${failed.stderr.slice(0, 120)})` : ""}`,
+        });
+        toast.error("Lời giải mẫu chưa vượt qua hết test case!");
+      }
+    } finally {
+      setPyVerifying(false);
+    }
   }
 
   const filtered = useMemo(() => {
@@ -640,6 +753,220 @@ export function QuestionsManager({ questions }: { questions: Question[] }) {
                     checked={caseSensitive}
                     onChange={(e) => setCaseSensitive(e.target.checked)}
                   />
+                </div>
+              )}
+
+              {questionType === "python_practice" && (
+                <div className="space-y-4 rounded-xl border border-primary/30 bg-muted/20 p-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p className="text-sm font-bold text-primary">
+                      Cấu hình Bài tập lập trình Python chấm test tự động
+                    </p>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      isLoading={pyVerifying}
+                      onClick={handleVerifyPythonReference}
+                    >
+                      <Play className="h-3.5 w-3.5" />
+                      Chạy thử lời giải mẫu với tất cả Test
+                    </Button>
+                  </div>
+
+                  {pyVerifyMsg && (
+                    <div
+                      className={`flex items-center gap-2 rounded-lg border p-2.5 text-xs font-medium ${
+                        pyVerifyMsg.ok
+                          ? "border-success/40 bg-success/10 text-success"
+                          : "border-destructive/40 bg-destructive/10 text-destructive"
+                      }`}
+                    >
+                      {pyVerifyMsg.ok ? (
+                        <CheckCircle2 className="h-4 w-4 shrink-0" />
+                      ) : (
+                        <XCircle className="h-4 w-4 shrink-0" />
+                      )}
+                      <span>{pyVerifyMsg.text}</span>
+                    </div>
+                  )}
+
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                    <Input
+                      label="Giới hạn thời gian / test (ms)"
+                      type="number"
+                      min={500}
+                      max={10000}
+                      value={pyTimeLimit}
+                      onChange={(e) => setPyTimeLimit(e.target.value)}
+                    />
+                    <Select
+                      label="Chế độ so khớp đầu ra"
+                      value={pyChecker}
+                      onChange={(e) => setPyChecker(e.target.value as PythonCheckerMode)}
+                      options={[
+                        { value: "trimmed_lines", label: "Chuẩn hóa khoảng trắng cuối dòng (Khuyên dùng)" },
+                        { value: "exact", label: "Khớp chính xác từng ký tự" },
+                      ]}
+                    />
+                    <div className="flex items-end pb-1">
+                      <Checkbox
+                        label="Mở lời giải mẫu sau khi HS pass 100%"
+                        checked={pyAllowSol}
+                        onChange={(e) => setPyAllowSol(e.target.checked)}
+                      />
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+                    <Textarea
+                      label="Code khung khởi đầu cho học sinh (starter_code)"
+                      rows={5}
+                      className="font-mono text-xs"
+                      value={pyStarter}
+                      onChange={(e) => setPyStarter(e.target.value)}
+                    />
+                    <Textarea
+                      label="Lời giải mẫu chuẩn (reference_solution — bảo mật)"
+                      rows={5}
+                      className="font-mono text-xs"
+                      value={pyReference}
+                      onChange={(e) => setPyReference(e.target.value)}
+                    />
+                  </div>
+
+                  {/* Visible Tests */}
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between">
+                      <p className="text-xs font-semibold">Test mẫu hiển thị (visible_tests)</p>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        onClick={() =>
+                          setPyVisibleTests([
+                            ...pyVisibleTests,
+                            { id: `vt${pyVisibleTests.length + 1}`, stdin: "", expected_output: "", note: "" },
+                          ])
+                        }
+                      >
+                        + Thêm test mẫu
+                      </Button>
+                    </div>
+                    {pyVisibleTests.map((vt, idx) => (
+                      <div key={idx} className="grid grid-cols-1 gap-2 rounded-lg border border-border bg-card p-2.5 sm:grid-cols-12">
+                        <textarea
+                          rows={2}
+                          placeholder="Input (stdin)"
+                          value={vt.stdin}
+                          onChange={(e) =>
+                            setPyVisibleTests(
+                              pyVisibleTests.map((item, i) =>
+                                i === idx ? { ...item, stdin: e.target.value } : item,
+                              ),
+                            )
+                          }
+                          className="rounded-md border border-input bg-background p-2 font-mono text-xs sm:col-span-4"
+                        />
+                        <textarea
+                          rows={2}
+                          placeholder="Output mong đợi (*)"
+                          value={vt.expected_output}
+                          onChange={(e) =>
+                            setPyVisibleTests(
+                              pyVisibleTests.map((item, i) =>
+                                i === idx ? { ...item, expected_output: e.target.value } : item,
+                              ),
+                            )
+                          }
+                          className="rounded-md border border-input bg-background p-2 font-mono text-xs sm:col-span-4"
+                        />
+                        <input
+                          type="text"
+                          placeholder="Ghi chú ngắn"
+                          value={vt.note || ""}
+                          onChange={(e) =>
+                            setPyVisibleTests(
+                              pyVisibleTests.map((item, i) =>
+                                i === idx ? { ...item, note: e.target.value } : item,
+                              ),
+                            )
+                          }
+                          className="h-9 rounded-md border border-input bg-background px-2 text-xs sm:col-span-3"
+                        />
+                        <Button
+                          type="button"
+                          size="icon-sm"
+                          variant="ghost"
+                          aria-label="Xóa test mẫu"
+                          onClick={() => setPyVisibleTests(pyVisibleTests.filter((_, i) => i !== idx))}
+                        >
+                          <Trash2 className="h-4 w-4 text-destructive" />
+                        </Button>
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* Hidden Tests */}
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between">
+                      <p className="text-xs font-semibold">
+                        Test ẩn chống học tủ / kiểm tra biên (hidden_tests — tự băm SHA-256)
+                      </p>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        onClick={() =>
+                          setPyHiddenTests([
+                            ...pyHiddenTests,
+                            { id: `ht${pyHiddenTests.length + 1}`, stdin: "", expected_output: "" },
+                          ])
+                        }
+                      >
+                        + Thêm test ẩn
+                      </Button>
+                    </div>
+                    {pyHiddenTests.map((ht, idx) => (
+                      <div key={idx} className="grid grid-cols-1 gap-2 rounded-lg border border-border bg-card p-2.5 sm:grid-cols-12">
+                        <textarea
+                          rows={2}
+                          placeholder="Input ẩn (stdin)"
+                          value={ht.stdin}
+                          onChange={(e) =>
+                            setPyHiddenTests(
+                              pyHiddenTests.map((item, i) =>
+                                i === idx ? { ...item, stdin: e.target.value } : item,
+                              ),
+                            )
+                          }
+                          className="rounded-md border border-input bg-background p-2 font-mono text-xs sm:col-span-5"
+                        />
+                        <textarea
+                          rows={2}
+                          placeholder="Output ẩn mong đợi (*)"
+                          value={ht.expected_output}
+                          onChange={(e) =>
+                            setPyHiddenTests(
+                              pyHiddenTests.map((item, i) =>
+                                i === idx ? { ...item, expected_output: e.target.value } : item,
+                              ),
+                            )
+                          }
+                          className="rounded-md border border-input bg-background p-2 font-mono text-xs sm:col-span-6"
+                        />
+                        <Button
+                          type="button"
+                          size="icon-sm"
+                          variant="ghost"
+                          aria-label="Xóa test ẩn"
+                          onClick={() => setPyHiddenTests(pyHiddenTests.filter((_, i) => i !== idx))}
+                        >
+                          <Trash2 className="h-4 w-4 text-destructive" />
+                        </Button>
+                      </div>
+                    ))}
+                  </div>
                 </div>
               )}
 

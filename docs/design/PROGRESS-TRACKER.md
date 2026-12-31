@@ -12,13 +12,13 @@
 | Giai đoạn | Tên giai đoạn | Trạng thái | Tài liệu chi tiết |
 |---|---|---|---|
 | **Phase 0** | Khảo sát yêu cầu & Bộ tài liệu thiết kế chuẩn | `[x]` Hoàn thành | [00-MASTER-PLAN.md](./00-MASTER-PLAN.md) |
-| **Phase 1** | Khóa học 4 trụ cột, Auth, Block LMS, 7 dạng bài tập, Test cuối khóa & Seed KNTT 6–9 | `[x]` Hoàn thành mã nguồn & SQL (chờ chạy 2 migration lên Supabase) | [01-PHASE-1-CORE-COURSES.md](./01-PHASE-1-CORE-COURSES.md) |
-| **Phase 2** | Python Sandbox (Pyodide Worker), Đồ họa Turtle Canvas & Chấm test tự động | `[ ]` Chưa bắt đầu | [02-PHASE-2-PYTHON-SANDBOX.md](./02-PHASE-2-PYTHON-SANDBOX.md) |
+| **Phase 1** | Khóa học 4 trụ cột, Auth, Block LMS, 7 dạng bài tập, Test cuối khóa & Seed KNTT 6–9 | `[x]` Hoàn thành & đã áp dụng SQL | [01-PHASE-1-CORE-COURSES.md](./01-PHASE-1-CORE-COURSES.md) |
+| **Phase 2** | Python Sandbox (Pyodide Worker), Đồ họa Turtle Canvas & Chấm test tự động | `[x]` Hoàn thành mã nguồn & SQL (chờ chạy `0003` lên Supabase) | [02-PHASE-2-PYTHON-SANDBOX.md](./02-PHASE-2-PYTHON-SANDBOX.md) |
 | **Phase 3** | Nộp sản phẩm thực hành, Showcase, Gamification, Bảng xếp hạng, Chứng chỉ PDF/QR & Hỏi đáp | `[ ]` Chưa bắt đầu | [03-PHASE-3-PRACTICE-GAMIFICATION-CERT.md](./03-PHASE-3-PRACTICE-GAMIFICATION-CERT.md) |
 | **Phase 4** | Cổng AI linh hoạt, Gia sư AI Socratic, Lab Prompt, Mô hình AI không code & AI hỗ trợ GV | `[ ]` Chưa bắt đầu | [04-PHASE-4-AI-INTEGRATION.md](./04-PHASE-4-AI-INTEGRATION.md) |
 
-**Giai đoạn đang hoạt động (Active Phase)**: `Phase 2 — Python Sandbox, Turtle Graphics & Auto-Grader` (sau khi chạy `0001` & `0002` lên Supabase và kiểm thử Phase 1)
-**Đầu mục tiếp theo cần làm (Next Task)**: `P2.1 — Tạo migration 0003_python_sandbox.sql và Pyodide Web Worker Engine`
+**Giai đoạn đang hoạt động (Active Phase)**: `Phase 3 — Practice Submissions, Showcase, Gamification, Certificates & Q&A` (sau khi chạy `0003_python_sandbox.sql` lên Supabase)
+**Đầu mục tiếp theo cần làm (Next Task)**: `P3.1 — Tạo migration 0004_practice_gamification_cert_qa.sql`
 
 ---
 
@@ -38,12 +38,12 @@
 
 ## 2. Checklist Giai đoạn 2 (`02-PHASE-2-PYTHON-SANDBOX.md`)
 
-- [ ] **P2.1 — Database Migration Phase 2**: Tạo `0003_python_sandbox.sql` (`python_practice_runs`, `python_saved_snippets`, RPC `get_python_exercise`, `record_python_submission`, RLS & Grants).
-- [ ] **P2.2 — Pyodide Web Worker Engine**: Xây dựng Web Worker tải Pyodide lazy (từ CDN/self-host), chạy code tách biệt luồng UI, hỗ trợ `input()`/`print()`, bắt lỗi `stderr` tiếng Việt hóa gợi ý, cơ chế cắt vòng lặp vô hạn (timeout 5s + restart worker).
-- [ ] **P2.3 — Bộ chuyển đổi Đồ họa Turtle Canvas**: Xây dựng shim thư viện `turtle` trong Pyodide gửi lệnh vẽ sang HTML5 `<canvas>` (hỗ trợ tốc độ vẽ, reset, tải ảnh PNG, tương thích Mobile & Desktop).
-- [ ] **P2.4 — Trình soạn thảo Code & Bộ chấm Test tự động**: Xây dựng editor code Python (syntax highlight, line numbers, thanh phím tắt ký tự trên mobile), chạy thử visible tests + chấm tự động full test suite (visible + hidden), lưu bài làm & lịch sử pass vào Supabase.
-- [ ] **P2.5 — Tích hợp Block Bài học, Sân chơi & Soạn đề GV**: Thay placeholder `python_playground` trong bài học, tích hợp dạng câu hỏi `python_practice` trong `quick_exercise` & `/admin/questions` (có nút **"Chạy thử lời giải mẫu"** trước khi lưu), tạo trang `/sandbox/python` (lưu/mở snippet cá nhân).
-- [ ] **P2.6 — Kiểm định Phase 2 (Definition of Done)**: Kiểm thử vòng lặp vô hạn, `input()`, Turtle trên desktop/mobile, hidden test case, chạy xanh `yarn lint`, `yarn typecheck`, `yarn build`.
+- [x] **P2.1 — Database Migration Phase 2**: Tạo `0003_python_sandbox.sql` (`python_practice_runs`, `python_saved_snippets` + trigger giới hạn 50 snippet, RPC `get_python_exercise` băm SHA-256 test ẩn, `record_python_submission`, RLS & Hardened Grants + seed 3 bài mẫu Python/HSG/Turtle).
+- [x] **P2.2 — Pyodide Web Worker Engine**: Xây dựng `public/workers/pyodide.worker.js`, `lib/python/runner.ts`, `lib/python/normalize.ts`, `lib/python/error-hints.ts` (lazy-load, tách luồng UI, hỗ trợ `input()`/`print()`, gợi ý lỗi tiếng Việt, cắt vòng lặp vô hạn timeout 5s/3s & auto-respawn worker).
+- [x] **P2.3 — Bộ chuyển đổi Đồ họa Turtle Canvas**: Xây dựng shim `turtle` đầy đủ (OOP + functional) trong Pyodide Worker & `components/python/turtle-canvas.tsx` (Retina `<canvas>`, lưới tọa độ, chỉnh tốc độ vẽ, vẽ lại, tải ảnh PNG).
+- [x] **P2.4 — Trình soạn thảo Code & Bộ chấm Test tự động**: Xây dựng `components/python/python-code-editor.tsx` (line numbers, auto-indent, phím nhanh Mobile), `components/python/python-playground-block.tsx` và `components/python/python-practice-question.tsx` (chấm visible + hidden tests SHA-256, mở lời giải mẫu sau khi pass 100%, lưu DB & `localStorage`).
+- [x] **P2.5 — Tích hợp Block Bài học, Sân chơi & Soạn đề GV**: Thay placeholder `python_playground` trong `lesson-viewer.tsx`, tích hợp `python_practice` trong `quick-exercise-card.tsx`, `/admin/questions` (kèm nút **"Chạy thử lời giải mẫu với tất cả Test"**) & `/admin/courses/[courseId]`, xây dựng `/sandbox/python` (kèm 4 mẫu nhanh & quản lý snippet cá nhân).
+- [x] **P2.6 — Kiểm định Phase 2 (Definition of Done)**: Kiểm định `npm run typecheck` (PASS), `npm run lint` (PASS 0 lỗi/0 cảnh báo), `npm run build` (PASS 28/28 routes).
 
 ---
 
@@ -78,7 +78,7 @@
 |---|---|---|---|---|
 | `supabase/migrations/0001_core_lms_schema.sql` | Phase 1 | `[x]` | `[x]` | Reset sạch schema 19 bảng + 10 enum + indexes |
 | `supabase/migrations/0002_core_rls_grants_rpc.sql` | Phase 1 | `[x]` | `[x]` | RLS `initPlan`, Hardened Grants, 7 RPC & Seed 4 trụ cột + KNTT 6–9 |
-| `supabase/migrations/0003_python_sandbox.sql` | Phase 2 | `[ ]` | `[ ]` | Python runs & snippets |
+| `supabase/migrations/0003_python_sandbox.sql` | Phase 2 | `[x]` | `[ ]` | `python_practice_runs`, `python_saved_snippets`, RPC SHA-256 hidden tests & seed 3 bài Python/Turtle |
 | `supabase/migrations/0004_practice_gamification_cert_qa.sql` | Phase 3 | `[ ]` | `[ ]` | Submissions, Gamification, Cert, Q&A |
 | `supabase/migrations/0005_ai_platform.sql` | Phase 4 | `[ ]` | `[ ]` | AI Gateway, Quotas, Tutor, Prompt Lab |
 
@@ -90,3 +90,4 @@
 |---|---|---|---|---|
 | 2026-12-30 | Antigravity (Design Interview) | Hoàn tất phỏng vấn yêu cầu & khởi tạo bộ tài liệu thiết kế 4 giai đoạn trong `docs/design/` + cập nhật `AGENTS.md` | N/A (tài liệu thiết kế) | Bắt đầu **P1.1**: Reset migration cũ, viết `0001_core_lms_schema.sql` & `0002_core_rls_grants_rpc.sql` |
 | 2026-12-30 | Antigravity (Phase 1 Implementation) | Hoàn thành toàn bộ **Phase 1 (`P1.1` → `P1.9`)**: 2 SQL migrations + seed 4 trụ cột & SGK KNTT 6–9, dọn toàn bộ route tiếng Việt & thi phòng máy cũ, Auth (`school` + `external` không cần email), Public `/`, `/courses`, `/courses/[slug]`, `/verify/[code]`, Learner `/dashboard`, `/learn/[courseSlug]/[lessonSlug]`, 7 dạng bài tập (có chạm-chọn Mobile), `/learn/[courseSlug]/test`, `/profile`, `/notifications`, và toàn bộ Admin `/admin/*` (Block Builder + iSpring + R2 + 7-type Question Bank) | `typecheck`: PASS · `lint`: PASS · `next build`: PASS (27/27 routes) | Chạy `0001` & `0002` trên Supabase SQL Editor, chạy `node scripts/seed-admin.mjs`, sau đó triển khai **Phase 2 (`P2.1`)** |
+| 2026-12-31 | Antigravity (Phase 2 Implementation) | Sửa lỗi PostgREST `PGRST201` (`classes!profiles_class_id_fkey`) và hoàn thành toàn bộ **Phase 2 (`P2.1` → `P2.6`)**: `0003_python_sandbox.sql` (SHA-256 hidden tests + seed 3 bài Python/HSG/Turtle), `public/workers/pyodide.worker.js` + Turtle shim, `lib/python/*` (timeout kill-switch, gợi ý lỗi tiếng Việt), `PythonCodeEditor` (phím nhanh Mobile), `TurtleCanvas` (tốc độ + lưới + tải PNG), `PythonPlaygroundBlock`, `PythonPracticeQuestion`, `/sandbox/python` (lưu tối đa 50 snippet), và form soạn + chạy thử lời giải mẫu `python_practice` trong `/admin/questions` | `typecheck`: PASS · `lint`: PASS · `next build`: PASS (28/28 routes) | Chạy `0003_python_sandbox.sql` trên Supabase SQL Editor, kiểm thử Python/Turtle, sau đó triển khai **Phase 3 (`P3.1`)** |

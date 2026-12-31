@@ -2,6 +2,7 @@ import type { NavGroup } from "@/types";
 import {
   Bell,
   BookOpen,
+  Code2,
   Compass,
   FileQuestion,
   GraduationCap,
@@ -89,6 +90,8 @@ export const ROUTE_LABELS: Record<string, string> = {
   test: "Test cuối khóa",
   profile: "Hồ sơ",
   notifications: "Thông báo",
+  sandbox: "Sân chơi lập trình",
+  python: "Python Sandbox",
 };
 
 export const ROLE_LABELS = {
@@ -100,6 +103,7 @@ export const ROLE_LABELS = {
 export const studentNavItems = [
   { title: "Trang học tập", href: "/dashboard", icon: LayoutDashboard },
   { title: "Khóa học", href: "/courses", icon: Compass },
+  { title: "Python Sandbox", href: "/sandbox/python", icon: Code2 },
   { title: "Thông báo", href: "/notifications", icon: Bell },
   { title: "Hồ sơ", href: "/profile", icon: GraduationCap },
 ];

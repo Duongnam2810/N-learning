@@ -2,6 +2,7 @@
 
 import { completeLessonAction, toggleBookmarkAction } from "@/app/(student)/learn/actions";
 import { QuickExerciseCard } from "@/components/exercises/quick-exercise-card";
+import { PythonPlaygroundBlock } from "@/components/python/python-playground-block";
 import { Badge, Button, Card, CardContent } from "@/components/ui";
 import { cn, extractYouTubeEmbedUrl, formatFileSize } from "@/lib/utils";
 import {
@@ -22,8 +23,6 @@ import {
   Bot,
   CheckCircle2,
   ClipboardCheck,
-  Code2,
-  Copy,
   Download,
   FileUp,
   Info,
@@ -309,6 +308,7 @@ export function LessonViewer({
               <LessonBlockCard
                 key={block.id}
                 block={block}
+                courseSlug={course.slug}
                 attachments={attachments}
                 exercise={block.block_type === "quick_exercise" ? exercisesByBlockId[block.id] : undefined}
                 onExercisePassed={(autoDone) => {
@@ -383,11 +383,13 @@ export function LessonViewer({
 
 function LessonBlockCard({
   block,
+  courseSlug,
   attachments,
   exercise,
   onExercisePassed,
 }: {
   block: PreparedLessonBlock;
+  courseSlug: string;
   attachments: LessonAttachment[];
   exercise?: SanitizedQuickExercise;
   onExercisePassed: (autoDone: boolean) => void;
@@ -527,55 +529,26 @@ function LessonBlockCard({
         <QuickExerciseCard
           exercise={exercise}
           title={block.title}
+          courseSlug={courseSlug}
           onPassed={onExercisePassed}
         />
       );
 
     case "python_playground": {
       const starterCode = String(payload.starter_code || "");
-      const mode = String(payload.mode || "standard");
+      const mode = payload.mode === "turtle" ? "turtle" : "standard";
+      const defaultStdin = String(payload.default_stdin || "");
+      const readonly = Boolean(payload.readonly);
       return (
-        <Card className="border-success/30">
-          <CardContent className="space-y-3 pt-5">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <Code2 className="h-4 w-4 text-success" />
-                <h2 className="text-sm font-semibold">{block.title || "Thực hành Python"}</h2>
-                <Badge variant="success" className="text-2xs">
-                  {mode === "turtle" ? "Đồ họa Turtle" : "Python Standard"}
-                </Badge>
-              </div>
-              <Badge variant="outline" className="text-2xs">
-                Trình chạy trực tiếp mở ở Giai đoạn 2
-              </Badge>
-            </div>
-            {block.rendered_html && (
-              <div
-                className="prose prose-sm max-w-none text-muted-foreground dark:prose-invert"
-                dangerouslySetInnerHTML={{ __html: block.rendered_html }}
-              />
-            )}
-            <div className="relative rounded-lg border border-border bg-muted/50 p-3">
-              <pre className="overflow-x-auto font-mono text-xs text-foreground">
-                <code>{starterCode}</code>
-              </pre>
-              {starterCode && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    navigator.clipboard?.writeText(starterCode);
-                    toast.success("Đã sao chép đoạn code mẫu");
-                  }}
-                  aria-label="Sao chép code mẫu"
-                  className="absolute right-2 top-2 inline-flex items-center gap-1 rounded-md border border-border bg-card px-2 py-1 text-2xs font-medium text-muted-foreground hover:text-foreground"
-                >
-                  <Copy className="h-3 w-3" />
-                  Chép
-                </button>
-              )}
-            </div>
-          </CardContent>
-        </Card>
+        <PythonPlaygroundBlock
+          blockId={block.id}
+          title={block.title}
+          mode={mode}
+          starterCode={starterCode}
+          defaultStdin={defaultStdin}
+          readonly={readonly}
+          instructionsHtml={block.rendered_html}
+        />
       );
     }
 

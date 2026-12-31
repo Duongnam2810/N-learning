@@ -213,6 +213,61 @@ export interface Question {
   created_at: string;
 }
 
+export interface PythonVisibleTest {
+  id: string;
+  stdin: string;
+  expected_output: string;
+  note?: string;
+}
+
+export interface PythonHiddenTestHashed {
+  id: string;
+  stdin: string;
+  expected_sha256: string;
+  checker_mode: PythonCheckerMode;
+}
+
+export type PythonCheckerMode = "trimmed_lines" | "exact";
+export type PythonSandboxMode = "standard" | "turtle";
+
+export interface PythonPracticeRun {
+  source_code: string;
+  passed_tests: number;
+  total_tests: number;
+  is_all_passed: boolean;
+  attempts_count: number;
+  execution_time_ms: number | null;
+  first_passed_at: string | null;
+  updated_at: string;
+}
+
+export interface PythonExercisePayload {
+  question_id: string;
+  difficulty: QuestionDifficulty;
+  prompt_html: string;
+  mode: PythonSandboxMode;
+  starter_code: string;
+  time_limit_ms: number;
+  checker_mode: PythonCheckerMode;
+  allow_solution_after_pass: boolean;
+  visible_tests: PythonVisibleTest[];
+  hidden_tests: PythonHiddenTestHashed[];
+  explanation_html: string | null;
+  reference_solution: string | null;
+  last_run: PythonPracticeRun | null;
+}
+
+export interface PythonSavedSnippet {
+  id: string;
+  user_id: string;
+  title: string;
+  mode: PythonSandboxMode;
+  source_code: string;
+  stdin_text: string;
+  created_at: string;
+  updated_at: string;
+}
+
 export interface SanitizedQuickExercise {
   block_id: string;
   question_id: string;
@@ -339,7 +394,7 @@ export const QUESTION_TYPE_LABELS: Record<QuestionType, string> = {
   drag_match: "Kéo thả ghép cặp",
   drag_order: "Kéo thả sắp xếp thứ tự",
   fill_blank: "Điền từ / công thức vào chỗ trống",
-  python_practice: "Lập trình Python (Phase 2)",
+  python_practice: "Lập trình Python (Chấm test tự động)",
 };
 
 export const DIFFICULTY_LABELS: Record<QuestionDifficulty, string> = {
@@ -356,7 +411,7 @@ export const BLOCK_TYPE_LABELS: Record<LessonBlockType, string> = {
   attachments: "File mẫu & Tài liệu tải về",
   callout_enrichment: "Hộp Mở rộng & Nâng cao / Ghi chú",
   quick_exercise: "Bài tập tương tác xen kẽ",
-  python_playground: "Khối chạy code Python (Phase 2)",
+  python_playground: "Khối chạy code Python & Turtle",
   practice_assignment: "Nộp sản phẩm thực hành (Phase 3)",
   prompt_lab: "Phòng lab thực hành Prompt (Phase 4)",
   nocode_ai_lab: "Lab tạo mô hình AI không code (Phase 4)",

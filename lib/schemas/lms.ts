@@ -106,6 +106,38 @@ export const questionPayloadSchema = z.discriminatedUnion("question_type", [
       blanks: z.record(z.string(), z.array(z.string().min(1)).min(1)),
     }),
   }),
+  z.object({
+    question_type: z.literal("python_practice"),
+    options_json: z.object({
+      mode: z.enum(["standard", "turtle"]).default("standard"),
+      starter_code: z.string().default(""),
+      time_limit_ms: z.coerce.number().int().min(500).max(10000).default(3000),
+      checker_mode: z.enum(["trimmed_lines", "exact"]).default("trimmed_lines"),
+      allow_solution_after_pass: z.boolean().default(true),
+      visible_tests: z
+        .array(
+          z.object({
+            id: z.string().min(1),
+            stdin: z.string().default(""),
+            expected_output: z.string(),
+            note: z.string().optional(),
+          }),
+        )
+        .min(1, "Cần ít nhất 1 test case mẫu hiển thị"),
+    }),
+    answer_key_json: z.object({
+      reference_solution: z.string().min(1, "Vui lòng nhập lời giải mẫu Python"),
+      hidden_tests: z
+        .array(
+          z.object({
+            id: z.string().min(1),
+            stdin: z.string().default(""),
+            expected_output: z.string(),
+          }),
+        )
+        .default([]),
+    }),
+  }),
 ]);
 
 export const courseCreateSchema = z.object({

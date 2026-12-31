@@ -1,6 +1,7 @@
 "use client";
 
 import { checkQuickExerciseAction } from "@/app/(student)/learn/actions";
+import { PythonPracticeQuestion } from "@/components/python/python-practice-question";
 import { Badge, Button, Card, CardContent } from "@/components/ui";
 import {
   DIFFICULTY_LABELS,
@@ -23,10 +24,12 @@ interface CheckFeedback {
 export function QuickExerciseCard({
   exercise,
   title,
+  courseSlug,
   onPassed,
 }: {
   exercise: SanitizedQuickExercise;
   title?: string | null;
+  courseSlug?: string;
   onPassed?: (autoCompleted: boolean) => void;
 }) {
   const [answer, setAnswer] = useState<Record<string, unknown>>({});
@@ -34,6 +37,17 @@ export function QuickExerciseCard({
   const [feedback, setFeedback] = useState<CheckFeedback | null>(null);
   const [passed, setPassed] = useState(Boolean(exercise.progress?.passed));
   const [isPending, startTransition] = useTransition();
+
+  if (exercise.question_type === "python_practice") {
+    return (
+      <PythonPracticeQuestion
+        exercise={exercise}
+        title={title}
+        courseSlug={courseSlug}
+        onPassed={onPassed}
+      />
+    );
+  }
 
   function handleCheck() {
     startTransition(async () => {

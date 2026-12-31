@@ -20,10 +20,6 @@ export async function saveQuestionAction(payload: {
 }) {
   const staff = await requireStaff();
 
-  if (payload.question_type === "python_practice") {
-    return { error: "Dạng lập trình Python tự chấm sẽ mở đầy đủ ở Giai đoạn 2." };
-  }
-
   const parsed = questionPayloadSchema.safeParse({
     question_type: payload.question_type,
     options_json: payload.options_json,
